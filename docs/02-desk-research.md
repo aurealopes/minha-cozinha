@@ -105,3 +105,44 @@ O Perplexity sugere começar por uma tarefa estreita:
 - **Como a IA pode ajudar:** incluir a NFC-e como entrada (hipótese) e o inventário aproximado
 - **Pontos de atenção:** incluir LGPD (dados de saúde em fotos e cupons)
 - **Premissa 3** (o usuário não mantém a despensa atualizada): **confirmada** pelas duas pesquisas
+
+---
+
+## 9. Complemento v2: plano alimentar e nutrição (dez/2026)
+
+Pesquisa complementar feita com a mudança de direção do produto (ver [01 · v2](01-problemas-e-oportunidades.md)). As seções 1 a 8 continuam válidas para despensa, receitas e comportamento.
+
+### Regulação
+- A Lei 8.234/1991 define a **prescrição dietética como atividade privativa do nutricionista**, e o CFN reforça isso em notas técnicas (ex.: Nota Técnica nº 82/2023).
+- Na prática, o mercado já oferece apps que geram plano alimentar a partir do perfil, normalmente com o aviso de que **não substituem o acompanhamento profissional**. Alguns dizem que os planos foram desenvolvidos por nutricionistas.
+- **Implicação:** o Minha Cozinha trata o cálculo como **estimativa orientativa**, deixa isso claro na interface, oferece a importação do plano de um nutricionista e, antes de um lançamento real, precisa de revisão dos planos-base por um nutricionista.
+
+### Concorrentes de plano alimentar e calorias
+
+| Solução | Proposta | Observação |
+|---|---|---|
+| MyFitnessPal | Diário alimentar e contagem de calorias | Muito popular; premium para recursos avançados |
+| FatSecret | Diário alimentar com base de alimentos e marcas brasileiras | Gratuito com assinatura opcional |
+| Lifesum | Planos por tipo de dieta, diário alimentar | Referência de UX na categoria |
+| Alimente-se | Plano personalizado por objetivo (emagrecer, ganhar massa), vários tipos de dieta, receitas com macros | É o concorrente mais próximo da nova proposta |
+| Vitamenu | Diário alimentar grátis; cardápio e plano alimentar no premium | Foco em alimentos do Brasil |
+| Dieta e Saúde | Reeducação alimentar baseada em pontos | Brasileiro, com versão gratuita funcional |
+
+**Gap:** essas soluções partem do **plano** e mandam a pessoa comprar o que o plano pede. Nenhuma das analisadas parte do que a pessoa **já tem em casa** e das **receitas que ela já salvou**. Esse é o espaço do Minha Cozinha.
+
+### Cálculo e segurança
+- A equação de **Mifflin-St Jeor** (peso, altura, idade, sexo e nível de atividade) é o padrão mais usado para estimar o gasto energético.
+- **Déficit de referência** para emagrecimento gradual: cerca de 400 a 600 kcal por dia.
+- **Piso mínimo** citado com frequência: 1.200 kcal/dia para mulheres e 1.500 kcal/dia para homens. Para o produto, vale nunca ficar abaixo disso nem abaixo da taxa metabólica basal estimada.
+- Recomendação recorrente: acompanhamento profissional para quem vai fazer déficit calórico.
+
+### Fontes
+- [CFN · Nota Técnica nº 82/2023: prescrição dietética como atividade privativa](https://www.cfn.org.br/wp-content/uploads/2023/11/AMPLIADA_PRESCRI%C3%87%C3%83O-DIET%C3%89TICA-COMO-ATIVIDADE-PRIVATIVA-DO-NUTRICIONISTA.pdf)
+- [Nutritotal · Prescrição dietética é atividade privativa do nutricionista](https://nutritotal.com.br/pro/material/prescricao-dietetica-e-atividade-privativa-do-nutricionista/amp/)
+- [App Store · Alimente-se](https://apps.apple.com/app/id6474789081)
+- [App Store · Vitamenu](https://apps.apple.com/br/app/emagrecer-com-vitamenu/id1132440075)
+- [Fast Company Brasil · 5 aplicativos gratuitos para melhorar sua alimentação](https://fastcompanybrasil.com/news/5-aplicativos-gratuitos-para-melhorar-sua-alimentacao/)
+- [Mobills · Aplicativos para emagrecer](https://www.mobills.com.br/blog/aplicativos/aplicativo-para-emagrecer/)
+- [MD.Saúde · Calculadora de calorias](https://www.mdsaude.com/nutricao/calculadora-de-calorias/)
+- [eCycle · Déficit calórico](https://www.ecycle.com.br/deficit-calorico/)
+- [MSD Manuals · Mifflin-St Jeor](https://www.msdmanuals.com/iframe/manual/medical-calculators/mifflinstjeor-pt.htm)
