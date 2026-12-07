@@ -1,96 +1,125 @@
 # Minha Cozinha | Modelagem da solução
 
-**Versão 0.2 · Fluxo inicial do MVP · 16 de novembro de 2026**
+**Versão 0.3 · Fluxo do MVP para a nova direção · 7 de dezembro de 2026**
 
-Base: [03 · PRD do MVP](03-prd.md)
+Base: [03 · PRD do MVP (v0.3)](03-prd.md)
+
+> **O que mudou em relação à v0.2:** o fluxo deixou de partir da captura da despensa e da busca em sites. Agora ele parte do onboarding com perfil e meta, gera um plano de 7 dias e conecta plano, livro de receitas e despensa por meio do agente de planejamento. A v0.2 está no histórico do Git.
 
 ## Legenda
 
-- **Roxo:** etapas em que a IA atua (extração e normalização de ingredientes).
-- **Vermelho:** regras de segurança alimentar (perfil, bloqueio de conflitos, revalidação de trocas).
+- **Roxo:** etapas em que a IA atua (extração de receitas, estimativa nutricional, agente, interpretação da despensa).
+- **Vermelho:** travas de segurança e regras determinísticas (idade, condição clínica, restrições, cálculo da meta, validador).
 - **Cinza tracejado:** P1, fora do recorte P0 do MVP.
 
 ## Fluxo
 
 ```mermaid
 flowchart LR
-  A(["Abre o link da PWA"]) --> B{"Já tem conta?"}
-  B -->|"Não"| C["Home: O que você tem em casa?"]
-  B -->|"Sim"| R["Home de retorno: despensa, histórico e sobra em destaque"]
-  R -->|"Nova sugestão"| C
-  R -->|"Ver histórico"| H["Histórico: Quero fazer, Planejado, Feito, Faria de novo"]
-  H -->|"Abre receita salva"| F
-  C --> D{"Canal de entrada"}
-  D -->|"Foto"| P{"Permissão concedida?"}
-  D -->|"Voz"| P
-  D -->|"Texto avulso"| L
-  D -.->|"NFC-e (P1)"| N["Leitura do QR do cupom"]
-  P -->|"Não"| D
-  P -->|"Sim"| E["IA extrai candidatos a ingredientes"]
-  N -.-> E
-  E --> X{"Extração ok?"}
-  X -->|"Falha ou ambígua"| XF["Mantém estoque anterior e oferece outro canal"]
-  XF --> D
-  X -->|"Sim"| L["Revisar lista: aceitar, renomear, remover, adicionar"]
-  L --> S["Despensa aproximada: Pouco, Suficiente, Confirmar"]
-  S -.->|"P1"| VAL["Validade opcional informada pela pessoa; vencidos ficam fora"]
-  VAL -.-> Q
-  S --> Q{"Restrições já declaradas?"}
-  Q -->|"Não"| PR["Perfil: preferência, intolerância e alergia. Aviso: condição clínica fora do MVP"]
-  Q -->|"Sim"| T
-  PR --> T["Condições de hoje: tempo (40 min), porções, Sem compras"]
-  T --> M1["Busca em sites especializados"]
-  M1 --> M2{"Busca retornou?"}
-  M2 -->|"Falhou"| M3["Catálogo de reserva"]
-  M2 -->|"Sim"| M4["IA extrai e normaliza ingredientes"]
-  M3 --> M5
-  M4 --> M5["Regras críticas determinísticas: bloqueio de conflitos"]
-  M5 --> M6["Filtra disponibilidade e tempo; ordena por faltantes e esforço"]
-  M6 -.->|"P1"| PRI["Prioriza itens perto de vencer e sobras confirmadas"]
-  PRI -.-> O
-  M6 --> O{"Há opções elegíveis?"}
-  O -->|"Não"| O2["Sem opções verificáveis: confirmar item, aumentar tempo ou ver com compras"]
-  O2 --> T
-  O -->|"Sim"| O3["Até 3 opções com tempo, esforço, motivo e crédito da fonte"]
-  O3 --> F["Ficha da receita: disponíveis x pendentes, passo a passo, trocas validadas"]
-  F -->|"Pede troca ou muda porção"| V{"Continua elegível?"}
-  V -->|"Sim"| F
-  V -->|"Não"| V2["Explica e volta à última versão válida"]
-  V2 --> F
-  F -.->|"P1"| CV["Conversa na receita: dúvidas de etapa e troca"]
-  CV -.->|"Pergunta clínica"| CV2["Recusa e orienta revisar perfil ou buscar profissional"]
-  CV -.->|"Altera ingrediente"| V
-  F -->|"Salvar ou cozinhar"| G{"Logado?"}
-  G -->|"Não"| G2["Login Google ou Apple, preservando os dados"]
-  G2 --> SV
-  G -->|"Sim"| SV{"O que fazer com a receita?"}
-  SV -->|"Quero fazer ou Planejado"| H
-  SV -->|"Cozinhei"| FT["Marca Feito"]
-  FT -.->|"P1"| RV{"Revisa usados e sobras?"}
-  RV -.->|"Pular"| RV1["Itens afetados voltam para Confirmar"]
-  RV -.->|"Sim"| RV2["Atualiza despensa e guarda a sobra para a próxima busca"]
-  RV1 -.-> FN
-  RV2 -.-> FN
-  FT --> FN["Marcador opcional: Faria de novo"]
-  FN --> H
+  start(["Abre o link da PWA"]) --> hasAccount{"Já tem conta?"}
+  hasAccount -->|"Sim"| today
+  hasAccount -->|"Não"| age
+
+  subgraph onboarding ["1. Onboarding e plano"]
+    age{"Tem 18 anos ou mais?"}
+    age -->|"Não"| minorBlock["Sem plano; orienta procurar profissional"]
+    age -->|"Sim"| clinical{"Condição clínica, gestação ou lactação?"}
+    clinical -->|"Sim"| clinicalBlock["Sem plano calculado; orienta procurar profissional"]
+    clinical -.->|"P1"| nutriImport
+    clinical -->|"Não"| bodyData["Dados: sexo, peso, altura, nível de atividade"]
+    bodyData --> goal["Objetivo: emagrecer, manter, ganhar massa"]
+    goal --> diet["Tipo de dieta"]
+    diet --> restrictions["Restrições: preferência, intolerância, alergia"]
+    restrictions --> calc["Calcula meta: Mifflin-St Jeor, déficit até 500 ou superávit até 300, piso mínimo"]
+    calc --> goalScreen["Mostra meta como estimativa orientativa, com aviso"]
+    goalScreen --> planGen["Gera plano de 7 dias: livro + catálogo base, filtrado por restrições, total do dia em ±10%"]
+    goalScreen -.->|"P1: usar plano do nutricionista"| nutriImport["Importa plano do nutricionista; IA estrutura"]
+    nutriImport -.-> login
+    planGen --> login["Login com Google para salvar; preserva os dados do onboarding"]
+  end
+
+  login --> today
+
+  subgraph todayFlow ["2. Hoje e agente"]
+    today["Hoje: refeições do dia com kcal e tempo"]
+    today --> missing{"Falta ingrediente ou quer trocar?"}
+    missing -->|"Não"| recipeView["Abre a receita e cozinha"]
+    recipeView -.->|"P1"| markDone["Marca como feita"]
+    missing -->|"Sim"| ruleFilter["Filtra candidatos pelas restrições: regra determinística"]
+    ruleFilter --> agent["Agente consulta plano, livro e despensa"]
+    agent --> action["Recomenda: a) receita salva, b) troca, c) outra refeição com o que tem; com motivo"]
+    action --> validator{"Validador: restrições ok e meta em ±10%?"}
+    validator -->|"Não"| noOption["Descarta; mantém a refeição original e avisa"]
+    validator -->|"Sim"| decide{"Pessoa aceita?"}
+    decide -->|"Sim"| planUpdate["Plano atualizado"]
+    decide -->|"Não"| keep["Mantém a refeição original"]
+  end
+
+  today --> planView
+  today --> book
+  today --> pantry
+
+  subgraph planEdit ["3. Plano da semana"]
+    planView["Plano de 7 dias"]
+    planView --> planAction{"Ação na refeição"}
+    planAction -->|"Fixar"| pinned["Refeição fixada"]
+    planAction -->|"Remover"| removed["Refeição removida; total do dia recalculado"]
+    planAction -->|"Trocar"| ruleFilter
+    planView -.->|"P1"| shopping["Lista de compras: plano menos despensa"]
+  end
+
+  subgraph bookFlow ["4. Livro de receitas"]
+    book["Livro de receitas"]
+    book --> source{"Origem"}
+    source -->|"Link de site"| extract["IA extrai título, ingredientes, quantidades, preparo, porções e tempo"]
+    source -->|"Link do Instagram: legenda"| extract
+    source -->|"Digitação manual"| review
+    extract --> extractOk{"Extração ok?"}
+    extractOk -->|"Falhou"| manualPrefill["Digitação manual com o que já foi extraído"]
+    manualPrefill --> review
+    extractOk -->|"Sim"| review["Pessoa revisa e salva; crédito e link da fonte"]
+    review --> nutrition["Estimativa nutricional por porção, Tabela TACO; parcial se houver ingrediente desconhecido"]
+    nutrition --> conflict{"Conflita com restrição?"}
+    conflict -->|"Sim"| saveOnly["Salva, mas nunca entra como sugestão"]
+    conflict -->|"Não"| fitPlan{"Agente oferece encaixar no plano; aceita?"}
+    fitPlan -->|"Sim"| validator
+    fitPlan -->|"Não"| savedBook["Fica no livro"]
+    book -.->|"P1"| favorites["Favoritos"]
+  end
+
+  subgraph pantryFlow ["5. Despensa"]
+    pantry["Despensa: Tenho ou Acabou"]
+    pantry --> pantryText["Texto livre: acabou o leite, comprei frango"]
+    pantry -.->|"P1"| pantryVoice["Ditado por voz"]
+    pantryVoice -.-> pantryParse
+    pantryText --> pantryParse["IA interpreta os itens"]
+    pantryParse --> pantryConfirm["Pessoa confirma; despensa atualizada"]
+  end
+
   classDef ia fill:#EDE7FB,stroke:#7C5CD6
-  classDef regra fill:#FDECEC,stroke:#D64545
+  classDef rule fill:#FDECEC,stroke:#D64545
   classDef p1 fill:#F2F2F2,stroke:#999999,stroke-dasharray:4
-  class E,M4 ia
-  class M5,V,PR regra
-  class N,VAL,PRI,CV,CV2,RV,RV1,RV2 p1
+  class extract,nutrition,agent,action,pantryParse ia
+  class age,clinical,minorBlock,clinicalBlock,restrictions,calc,goalScreen,ruleFilter,validator,conflict,saveOnly rule
+  class nutriImport,markDone,shopping,favorites,pantryVoice p1
 ```
 
 ## Decisões desta versão
 
 | # | Decisão | Motivo |
 |---|---|---|
-| 1 | Restrições perguntadas depois da despensa e antes das condições de hoje. | O PRD exige só que venham antes da primeira receita. Perguntar no início cobra esforço antes de mostrar valor. |
-| 2 | Login pedido ao salvar ou cozinhar, depois da primeira sugestão. | Segue a decisão 6 do PRD. Os dados informados antes são preservados na conta. |
-| 3 | Revisão de usados e sobras após o "Feito" marcada como P1. | Faz parte do R08 (Aproveitamento), que é P1 no PRD. No P0, "Feito" segue direto para o histórico. |
-| 4 | Conversa na receita (R12) e prioridade por validade (R08) incluídas como ramos P1. | Mostrar a visão completa sem misturar com o escopo do MVP. |
+| 1 | Menores de 18 anos e pessoas com condição clínica, gestação ou lactação não recebem plano calculado e são orientadas a procurar um profissional. Na P1, podem importar o plano do nutricionista. | Travas de segurança do PRD (R02 e seção de segurança). |
+| 2 | Receita do livro que conflita com uma restrição pode ser salva, mas nunca entra como sugestão no plano nem no agente. | A pessoa pode cozinhar para outras pessoas; a regra (R10) vale para sugestões. |
+| 3 | Se o validador reprovar todas as opções do agente, a refeição original é mantida e a pessoa é avisada. | O PRD não cobre esse caso; manter o plano é o caminho mais seguro. |
+| 4 | Login logo depois do plano gerado. Os dados do onboarding ficam guardados localmente até a pessoa entrar e são preservados na conta. | Segue o R01. Como são dados de saúde, o armazenamento local precisa de atenção na construção (LGPD). |
+| 5 | A troca de refeição no plano da semana e o encaixe de uma receita nova reaproveitam o mesmo caminho do agente e do validador. | Um único ponto de validação para qualquer sugestão, como pede o PRD. |
+
+## Decisões abertas
+
+- Pessoas bloqueadas por condição clínica ainda podem usar o livro de receitas e a despensa?
 
 ## Histórico de versões
 
-- **v0.1:** primeiro fluxo do caminho P0.
-- **v0.2:** inclusão dos ramos P1 (R08 e R12) e revisão de sobras reclassificada como P1.
+- **v0.1:** primeiro fluxo do caminho P0 (PRD v0.2).
+- **v0.2:** inclusão dos ramos P1 (aproveitamento e conversa na receita) e revisão de sobras reclassificada como P1.
+- **v0.3:** fluxo refeito para a nova direção (PRD v0.3): onboarding com meta, plano de 7 dias, livro de receitas, despensa por texto e agente de planejamento.

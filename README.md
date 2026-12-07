@@ -19,7 +19,7 @@ Um agente de planejamento de refeições que consulta o plano, o livro de receit
 | 01 | [Problemas & Oportunidades](docs/01-problemas-e-oportunidades.md) | ✅ v2 |
 | 02 | [Desk Research e Benchmarking](docs/02-desk-research.md) | ✅ + complemento v2 |
 | 03 | [PRD do MVP](docs/03-prd.md) | 🟡 v0.3 em validação |
-| 04 | [Modelagem da solução](docs/04-modelagem-da-solucao.md) | 🔄 A revisar (feita para a v0.2 do PRD) |
+| 04 | [Modelagem da solução](docs/04-modelagem-da-solucao.md) | 🟡 v0.3 em validação |
 
 ## Autora
 
