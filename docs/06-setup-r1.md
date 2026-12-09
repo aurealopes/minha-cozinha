@@ -1,0 +1,71 @@
+# Minha Cozinha | Setup do R1 e testes de risco
+
+**Status:** em andamento · 9 de dezembro de 2026
+**Base:** [05 · Arquitetura do R1 (ADR 001)](05-arquitetura-r1.md), seção 7
+
+Este guia é o passo a passo das contas e dos três testes de risco. Nenhuma chave vai para o repositório: elas ficam só no Supabase, no Google Cloud e nas variáveis da Vercel.
+
+## 1. Contas (cerca de 20 minutos, nesta ordem)
+
+### 1.1 Supabase
+1. Em [supabase.com](https://supabase.com), crie o projeto `minha-cozinha` na região **South America (São Paulo)**. Guarde a senha do banco no seu gerenciador de senhas.
+2. Em **SQL Editor**, cole e rode o conteúdo de `supabase/migrations/0001_heartbeat.sql`.
+3. Em **Project Settings > API Keys**, anote a **Project URL**, a **publishable key** e a **secret key**. A secret key não vai para lugar nenhum além da Vercel.
+
+### 1.2 Vercel
+1. Em [vercel.com](https://vercel.com), importe o repositório `aurealopes/minha-cozinha` (o framework é detectado sozinho).
+2. Antes do primeiro deploy, em **Environment Variables**, cadastre:
+   - `NEXT_PUBLIC_SUPABASE_URL` = Project URL
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = publishable key
+   - `SUPABASE_SECRET_KEY` = secret key
+   - `CRON_SECRET` = um texto aleatório com 32 caracteres ou mais (dá para gerar em qualquer gerador de senha)
+3. Faça o deploy e anote o domínio (ex.: `minha-cozinha-xxx.vercel.app`).
+
+### 1.3 Google Cloud (login com Google)
+1. Em [console.cloud.google.com](https://console.cloud.google.com), crie um projeto `Minha Cozinha`.
+2. Em **Google Auth Platform**, configure a tela de consentimento: tipo **External**, nome do app e seu e-mail de suporte. Em **Audience**, adicione seu e-mail como **test user** (no modo teste, só quem está na lista consegue entrar).
+3. Em **Clients > Create client**, escolha **Web application**:
+   - **Authorized JavaScript origins:** `https://SEU-DOMINIO.vercel.app`
+   - **Authorized redirect URIs:** `https://SEU-PROJETO.supabase.co/auth/v1/callback` (a URL exata aparece no Supabase, no passo seguinte)
+4. Copie o **Client ID** e o **Client secret**.
+
+### 1.4 Ligar o Google no Supabase
+1. **Authentication > Sign In / Providers > Google:** ative e cole o Client ID e o Client secret.
+2. **Authentication > URL Configuration:**
+   - **Site URL:** `https://SEU-DOMINIO.vercel.app`
+   - **Redirect URLs:** `https://SEU-DOMINIO.vercel.app/**` e `http://localhost:3000/**`
+
+Pronto: abra o domínio no computador e entre com Google para conferir.
+
+## 2. Testes de risco
+
+### Teste 1: login Google na PWA instalada no iPhone
+1. No iPhone, abra o domínio no **Safari**, toque em Compartilhar > **Adicionar à Tela de Início**.
+2. Abra o app **pelo ícone** (não pelo Safari) e entre com Google.
+3. Depois do login, vá em **Diagnóstico de login e PWA** e confira "Logada: sim" e "Aberto como app instalado: sim".
+4. Feche o app de verdade (arraste para cima no seletor de apps), espere um minuto e abra de novo pelo ícone.
+5. Mande um print do Diagnóstico nos dois momentos e conte o que aconteceu no meio (se abriu o Safari, se voltou para o app, se pediu login de novo).
+
+**Passa se:** loga sem sair do app (ou sai e volta sozinho) e continua logada depois de reabrir.
+**Se falhar:** plano B é login por código de 6 dígitos no e-mail, que não sai do app. Muda o R01, então depende da sua aprovação.
+
+### Teste 2: legenda do Instagram
+1. Separe uns 20 links de receitas no Instagram: posts e reels, de perfis diferentes (grandes e pequenos).
+2. Entre no app (pode ser no computador), abra **Teste de leitura do Instagram**, cole os links e rode.
+3. Mande o resultado (o percentual e o JSON do fim da página).
+
+**Critério do ADR:** abaixo de ~60% de leitura, o print do post vira o caminho principal no iOS.
+O teste roda no servidor da Vercel de propósito: é o IP de produção que o Instagram vai bloquear ou não.
+
+### Teste 3: pausa do Supabase
+Não dá para testar sem esperar 7 dias parada, e a regra é [documentada](https://supabase.com/docs/guides/platform/free-project-pausing). Por isso a mitigação já vai pronta: a Vercel chama `/api/cron/keepalive` uma vez por dia (`vercel.json`), e a rota grava na tabela `heartbeat`.
+
+**Conferir uma vez:** na Vercel, **Settings > Cron Jobs > Run**. Depois, no Supabase, **Table Editor > heartbeat** deve ter uma linha com a hora atual.
+
+## Resultados
+
+| Teste | Data | Resultado | Decisão |
+|---|---|---|---|
+| 1. Login na PWA do iPhone | | | |
+| 2. Legenda do Instagram | | | |
+| 3. Keep-alive do Supabase | | | |
