@@ -18,8 +18,9 @@ Um agente de planejamento de refeições que consulta o plano, o livro de receit
 |---|---|---|
 | 01 | [Problemas & Oportunidades](docs/01-problemas-e-oportunidades.md) | ✅ v3.1 |
 | 02 | [Desk Research e Benchmarking](docs/02-desk-research.md) | ✅ + complemento v2 |
-| 03 | [PRD do MVP](docs/03-prd.md) | 🟡 v0.5 em validação (R1/R2) |
-| 04 | [Modelagem da solução](docs/04-modelagem-da-solucao.md) | 🟡 v0.5 em validação (fluxo do R1) |
+| 03 | [PRD do MVP](docs/03-prd.md) | 🟡 v0.6 em validação (R1/R2) |
+| 04 | [Modelagem da solução](docs/04-modelagem-da-solucao.md) | 🟡 v0.6 em validação (fluxo do R1) |
+| 05 | [Arquitetura do R1 (ADR 001)](docs/05-arquitetura-r1.md) | ✅ aprovada |
 
 ## Autora
 

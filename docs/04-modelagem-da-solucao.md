@@ -1,10 +1,12 @@
 # Minha Cozinha | Modelagem da solução
 
-**Versão 0.5 · Fluxo do R1 com catálogo base · 9 de dezembro de 2026**
+**Versão 0.6 · Fallback de legenda e fontes da busca · 9 de dezembro de 2026**
 
-Base: [03 · PRD do MVP (v0.5)](03-prd.md)
+Base: [03 · PRD do MVP (v0.6)](03-prd.md) · [05 · Arquitetura do R1](05-arquitetura-r1.md)
 
-> **O que mudou em relação à v0.4:** entra o **catálogo base** (30 a 50 receitas de até 40 min), que o agente consulta junto com o livro. A importação ganha o **compartilhamento direto do Instagram**. A busca em sites passa a ser só fallback, quando nada do livro nem do catálogo serve. O catálogo base já existia na v0.3 e foi retomado aqui.
+> **O que mudou em relação à v0.5:** a importação do Instagram ganha o fallback de colar a legenda ou mandar um print quando o link não basta, e o compartilhamento direto fica só no Android no R1. As fontes da busca em sites foram definidas na arquitetura.
+>
+> **v0.5 em relação à v0.4:** entra o **catálogo base** (30 a 50 receitas de até 40 min), que o agente consulta junto com o livro. A importação ganha o **compartilhamento direto do Instagram**. A busca em sites passa a ser só fallback, quando nada do livro nem do catálogo serve. O catálogo base já existia na v0.3 e foi retomado aqui.
 >
 > **v0.4 em relação à v0.3:** o fluxo foi recortado para o **R1**. Saem o onboarding de perfil, o cálculo da meta e o plano de 7 dias, que passam para o R2. O agente passa a cruzar o livro de receitas com a despensa e, quando nada serve, busca receitas existentes em sites. As restrições vêm logo depois do login, com confirmação explícita para alergia. O fluxo da v0.3 (com plano alimentar) está no histórico do Git e será a base da modelagem do R2.
 
@@ -49,9 +51,10 @@ flowchart LR
 
   subgraph bookFlow ["Livro de receitas"]
     book["Livro"] --> src{"Origem"}
-    src -->|"Compartilhar do Instagram"| extract
+    src -->|"Compartilhar do Instagram (Android)"| extract
     src -->|"Link de site"| extract["IA extrai ingredientes, quantidades, preparo, tempo, porções"]
     src -->|"Link do Instagram: legenda"| extract
+    src -->|"Legenda colada ou print do post"| extract
     extract --> ok{"Extraiu?"}
     ok -->|"Não"| manual["Completa à mão com o que veio"]
     ok -->|"Sim"| review["Pessoa revisa e salva; crédito da fonte"]
@@ -105,11 +108,11 @@ flowchart LR
 | 8 | Limite diário de uso de IA por pessoa. | Custo controlado no teste. |
 | 9 | *(v0.5)* Catálogo base escrito pelo projeto ou de base aberta, sem copiar texto ou foto de sites, com alergênicos marcados na curadoria. | Direito autoral e segurança: o alergênico do catálogo não depende de extração por IA. |
 | 10 | *(v0.5)* Instagram entra por compartilhamento direto ou link colado, os dois pelo mesmo caminho de extração. | No iOS, a PWA não recebe compartilhamento; o link colado é o caminho garantido. |
+| 11 | *(v0.6)* Se a legenda não puder ser lida pelo link, a pessoa cola a legenda ou manda um print, que segue para a mesma extração. | Ler a legenda pelo link não é garantido. |
 
 ## Decisões abertas
 
 - O catálogo base vem de uma base aberta ou é escrito do zero com IA?
-- Quais fontes a busca em sites (fallback) consulta e quantos resultados traz por sugestão?
 - Marcar o que usou da despensa depois de cozinhar fica no R1 como opcional ou sai?
 
 ## Histórico de versões
@@ -119,3 +122,4 @@ flowchart LR
 - **v0.3:** fluxo refeito para a nova direção (PRD v0.3): onboarding com meta, plano de 7 dias, livro de receitas, despensa por texto e agente.
 - **v0.4:** recorte para o R1 (PRD v0.4): login, alergias, livro, despensa por foto e texto e agente com busca em sites. Plano alimentar, lista de compras e assinatura ficam para o R2.
 - **v0.5:** catálogo base retomado no R1, compartilhamento direto do Instagram e busca em sites só como fallback.
+- **v0.6:** fallback de legenda colada ou print na importação e fontes da busca definidas (ADR 001).
