@@ -1,8 +1,10 @@
 # Minha Cozinha: Problemas & Oportunidades
 
-**Versão 2 · 7 de dezembro de 2026**
+**Versão 3 · 9 de dezembro de 2026**
 
 > **Mudança de direção (v2).** A v1 focava em sugerir receitas com o que a pessoa tem em casa. A v2 conecta a despensa a um **plano alimentar** e a um **livro de receitas digital**, coordenados por um **agente de planejamento de refeições**. A v1 está no histórico do Git.
+
+> **Divisão em releases (v3).** A entrega foi dividida em duas releases. O **R1** traz login, alergias como risco real, livro de receitas, despensa por foto e texto e o agente que sugere o que cozinhar com o que tem em casa. O **R2** traz o plano alimentar com as travas, a lista de compras inteligente e a assinatura. Detalhes no [PRD v0.4](03-prd.md).
 
 ## Nome da iniciativa
 Minha Cozinha: planejamento alimentar com o que tenho em casa
@@ -23,7 +25,7 @@ Pessoas adultas que têm um objetivo de corpo (emagrecer, manter ou ganhar massa
 - Reúna em um só lugar as receitas que ela já salvou
 - Reduza o desperdício e as compras desnecessárias
 - Crie um hábito de uso recorrente, com várias refeições por semana
-- Gere receita com um modelo freemium: livro de receitas e sugestão do dia grátis; plano alimentar completo, lista de compras e agente ilimitado na assinatura
+- Gere receita com um modelo freemium *(R2)*: livro de receitas e sugestão do dia grátis; planejamento semanal e lista de compras inteligente na assinatura
 
 ## Premissas e princípios
 - **Premissa:** A pessoa quer um plano pronto, mas precisa poder editar
@@ -47,9 +49,10 @@ Pessoas adultas que têm um objetivo de corpo (emagrecer, manter ou ganhar massa
 ## Como a IA pode ajudar?
 - **Agente de planejamento de refeições:** consulta despensa, livro de receitas e plano, e recomenda uma receita salva, uma troca que respeita as restrições ou outra refeição com o que tem em casa, explicando o porquê
 - **Importação de receitas:** a IA extrai ingredientes, modo de preparo e porções de links de sites e legendas do Instagram
-- **Estimativa nutricional** das receitas importadas, para encaixá-las no plano
-- **Ajuste do plano:** troca uma refeição por outra equivalente quando a pessoa não tem um ingrediente ou não quer aquele prato
-- **Despensa por texto ou voz:** "acabou o leite", "comprei frango"
+- **Estimativa nutricional** das receitas importadas, para encaixá-las no plano *(R2)*
+- **Ajuste do plano** *(R2)*: troca uma refeição por outra equivalente quando a pessoa não tem um ingrediente ou não quer aquele prato
+- **Despensa por foto ou texto:** foto dos itens ou da compra, ou frases como "acabou o leite, comprei frango", sempre com confirmação *(voz fica fora por enquanto)*
+- **Busca de receitas existentes** em sites quando nada do livro serve, sem catálogo próprio
 
 ---
 Base: [case original de 2021](https://aurealopes.notion.site/Minha-Cozinha-4355b686b1fc47ed833cb706725863bc) (curso de UX da Awari)

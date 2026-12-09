@@ -1,121 +1,154 @@
 # Minha Cozinha | PRD do MVP
 
-**Versão 0.3 · Nova direção: plano alimentar + livro de receitas + agente · 7 de dezembro de 2026**
+**Versão 0.4 · Divisão em duas releases (R1 e R2) · 9 de dezembro de 2026**
 
-Base: [01 · Problemas & Oportunidades (v2)](01-problemas-e-oportunidades.md) · [02 · Desk Research](02-desk-research.md)
+Base: [01 · Problemas & Oportunidades (v3)](01-problemas-e-oportunidades.md) · [02 · Desk Research](02-desk-research.md) · [04 · Modelagem da solução (v0.4)](04-modelagem-da-solucao.md)
 
-> **O que mudou em relação à v0.2:** o produto deixou de ser só "o que cozinho hoje com o que tenho" e passou a conectar três coisas (plano alimentar, livro de receitas e despensa) por meio de um agente de planejamento. A busca em sites deu lugar ao livro de receitas da própria pessoa. A v0.2 está no histórico do Git.
+> **O que mudou em relação à v0.3:** o produto foi dividido em duas releases. O **R1** entrega o livro de receitas, a despensa e o agente que sugere o que cozinhar com o que tem em casa. O **R2** traz o plano alimentar com as travas, a lista de compras e a assinatura. Os nomes R1 e R2 servem para não confundir as releases com as versões deste documento. A v0.3 está no histórico do Git.
 
 ## Resumo
 
-O Minha Cozinha é uma PWA mobile-first que calcula um plano de refeições orientativo a partir do perfil e do objetivo da pessoa (emagrecer, manter ou ganhar massa) e do tipo de dieta escolhido. A pessoa reúne num livro de receitas digital o que salvou em sites e no Instagram. Na hora de decidir o que cozinhar, um agente consulta o plano, o livro e a despensa e recomenda uma receita salva, uma troca que respeita as restrições ou outra refeição com o que tem em casa. Ele sempre explica o porquê, e a pessoa decide se inclui a sugestão no plano.
+O Minha Cozinha é uma PWA mobile-first. A pessoa reúne num livro de receitas digital o que salvou em sites e no Instagram e informa o que tem em casa com o menor esforço possível (foto ou texto). Na hora de decidir o que cozinhar, um agente cruza o livro com a despensa, sugere até três opções que cabem no tempo dela e explica o porquê. Quando nada do livro serve, ele busca receitas que já existem em sites. A pessoa decide.
+
+No R2, o app passa a calcular um plano alimentar orientativo a partir do perfil e do objetivo da pessoa, e o agente passa a sugerir trocas que mantêm a meta.
 
 ## Público
 
-Pessoas adultas (18+) com objetivo de corpo que cozinham em casa e querem seguir um plano sem depender de compras extras e sem um cardápio rígido.
+Pessoas adultas (18+) que cozinham em casa, salvam receitas que não usam e querem decidir rápido o que cozinhar sem comprar nada a mais. No R2, o recorte inclui quem tem um objetivo de corpo e quer seguir um plano.
 
 ## Objetivos
 
 **Para a pessoa**
-- Ter um plano de refeições coerente com o objetivo, que ela consiga editar
-- Encontrar rápido as receitas que salvou e usá-las no plano
-- Trocar uma refeição sem sair da meta e sem comprar nada
+- Encontrar rápido as receitas que salvou e usá-las de verdade
+- Decidir o que cozinhar com o que tem em casa, em até 40 min
+- Nunca receber uma sugestão com um alérgeno que declarou
 - Entender por que o app sugeriu cada coisa
+- *(R2)* Ter um plano de refeições coerente com o objetivo, que ela consiga editar
 
 **Para o negócio**
-- Recorrência semanal: a pessoa volta para planejar e decidir
-- Freemium: livro de receitas e sugestão do dia grátis; plano completo, lista de compras e agente ilimitado na assinatura (cobrança fora do MVP)
-- Custo de IA controlado por sessão
+- Recorrência: a pessoa volta várias vezes por semana para decidir o que cozinhar
+- Freemium *(R2)*: livro de receitas e sugestão do dia grátis; planejamento semanal e lista de compras inteligente na assinatura
+- Custo de IA controlado desde o R1, com limite de uso por pessoa
 
-## Recorte do MVP do case
+## Releases
 
-Entrega: **app funcionando**, construído com Claude Code. Meta: ter o caminho principal rodando até a última aula ao vivo (16/12), com o restante no módulo de fechamento.
+Entrega do case: **app funcionando**, construído com Claude Code. Meta: R1 rodando até a última aula ao vivo (16/12), R2 no módulo de fechamento.
+
+| Release | Escopo | Por quê |
+|---|---|---|
+| **R1** | Login, restrições (alergia como risco real), livro de receitas por link, despensa por foto e texto, agente de sugestão com busca em sites e limite de uso de IA. | É o menor caminho que prova a proposta: o que tenho + o que salvei → o que cozinho hoje. Alergia entra já porque é segurança. |
+| **R2** | Onboarding de perfil, cálculo da meta com travas, tipos de dieta, plano de 7 dias editável, estimativa nutricional, importação do plano do nutricionista, lista de compras inteligente e assinatura freemium. | Depende do R1 funcionando e concentra o risco regulatório (plano alimentar) e de cobrança. |
+| **Fora** | NFC-e, voz, vídeo (Reels/TikTok), dieta cetogênica, condições clínicas, notificações, WhatsApp. | Custo e risco altos para o prazo; WhatsApp descartado pelo custo das mensagens. |
+
+### Decisões do recorte (v0.4)
 
 | # | Decisão | Motivo |
 |---|---|---|
-| 1 | **P0:** login, onboarding com perfil, cálculo do plano, plano de 7 dias editável, livro de receitas (link de site, legenda do Instagram, digitação manual), despensa por texto e agente de planejamento. | É o caminho que demonstra a proposta de ponta a ponta. |
-| 2 | **P1:** despensa por voz, importação do plano do nutricionista, lista de compras, favoritos, histórico de preparo. | Agregam valor, mas não são necessários para provar a proposta. |
-| 3 | **Fora do MVP:** foto da geladeira, NFC-e, vídeo (Reels/TikTok), dieta cetogênica, condições clínicas, cobrança, notificações. | Aumentam muito o custo e o risco para o prazo do case. |
-| 4 | Plano de **7 dias** em vez de 28. | Mais fácil de validar e de editar. |
-| 5 | Um **catálogo base curado** (50 a 80 receitas com macros estimados) completa o plano quando o livro da pessoa ainda está vazio. | Sem isso, o primeiro plano não teria de onde tirar receitas. |
+| 1 | No R1, o agente usa como critério o tempo disponível (40 min por padrão), o que tem na despensa e o que falta comprar. A meta calórica só entra no R2. | Sem plano alimentar, não existe meta para manter. |
+| 2 | A estimativa nutricional (TACO) passa para o R2. | Sem meta, ela não muda nenhuma decisão no R1 e custa construção. |
+| 3 | Sai o catálogo base curado. Quando nada do livro serve, o agente busca receitas existentes em sites, usa a mesma extração do livro e oferece salvar. | Coerente com a decisão de não depender de catálogo próprio. É o ponto mais caro e arriscado do R1. |
+| 4 | A foto da despensa entra no R1 como foto de itens ou da compra, não da geladeira aberta, sempre com confirmação da pessoa. | Esforço mínimo para informar o que tem, com um reconhecimento mais confiável que a geladeira cheia. |
+| 5 | Login com Google logo no início, antes das restrições. | Salvar receitas exige conta e o R1 gira em torno do livro. Evita guardar alergia no navegador antes da conta. O custo é pedir um passo antes de mostrar valor. |
+| 6 | Limite de uso de IA por pessoa já no R1, mesmo sem assinatura. | Controla o custo no teste e prepara o freemium do R2. |
 
 ## Histórias de usuário
 
-- Como alguém que quer emagrecer, quero informar meus dados e objetivo e receber um plano de refeições que eu consiga seguir.
+**R1**
 - Como alguém que salva receitas no Instagram, quero colar o link e ter a receita organizada no meu livro.
-- Como alguém que não tem o ingrediente de hoje, quero que o app me sugira uma troca que mantenha a meta.
+- Como alguém que chega cansada em casa, quero saber o que dá para cozinhar em até 40 min com o que tenho.
+- Como alguém que não quer digitar tudo o que comprou, quero tirar uma foto e só confirmar.
 - Como alguém com alergia, quero cadastrar uma vez e nunca receber uma sugestão com aquele ingrediente.
-- Como alguém que acompanha um nutricionista, quero usar o plano dele em vez do cálculo do app. *(P1)*
+
+**R2**
+- Como alguém que quer emagrecer, quero informar meus dados e objetivo e receber um plano de refeições que eu consiga seguir.
+- Como alguém que não tem o ingrediente de hoje, quero uma troca que mantenha a meta.
+- Como alguém que acompanha um nutricionista, quero usar o plano dele em vez do cálculo do app.
+- Como alguém que planeja a semana, quero uma lista de compras com só o que falta.
 
 ## Requisitos e critérios de aceite
 
-| ID | Prioridade · Requisito | Critério de aceite |
+### R1
+
+| ID | Requisito | Critério de aceite |
 |---|---|---|
-| R01 | P0 · PWA e login | Abre no navegador do celular sem instalação. Login com Google, pedido antes de salvar o plano. Os dados do onboarding são preservados na conta criada. |
-| R02 | P0 · Onboarding e perfil | Coleta idade, sexo, peso, altura, nível de atividade, objetivo (emagrecer, manter, ganhar massa), tipo de dieta e restrições (preferência, intolerância, alergia). **Menores de 18 anos não recebem plano.** A finalidade de cada dado é explicada antes da coleta. Tudo pode ser editado depois. |
-| R03 | P0 · Cálculo da meta | Usa Mifflin-St Jeor × fator de atividade. Emagrecer: déficit de até 500 kcal. Ganhar massa: superávit de até 300 kcal. **A meta nunca fica abaixo de 1.200 kcal (mulheres) / 1.500 kcal (homens) nem abaixo da TMB estimada.** A tela mostra a meta como "estimativa orientativa", com o aviso de que não substitui nutricionista e um link para as fontes. |
-| R04 | P0 · Tipos de dieta | Tradicional, Vegetariana, Vegana, Low carb, Sem glúten, Sem lactose. Cada tipo tem uma descrição curta e uma observação, como na referência de UX. É possível trocar o tipo depois, o que recalcula o plano. |
-| R05 | P0 · Plano de 7 dias | Café da manhã, almoço, jantar e lanche, com kcal e tempo de cada refeição. O total do dia fica a até ±10% da meta. A pessoa pode trocar, remover ou fixar uma refeição. Prioriza receitas do livro dela e completa com o catálogo base. |
-| R06 | P0 · Livro de receitas | Importa por link de site, link do Instagram (legenda) ou digitação manual. A IA extrai título, ingredientes, quantidades, modo de preparo, porções e tempo, e a pessoa revisa antes de salvar. Mostra crédito e link da fonte. Se a extração falhar, oferece a digitação manual com o que já foi extraído. |
-| R07 | P0 · Estimativa nutricional | Cada receita importada recebe kcal e macros estimados por porção, com base na Tabela TACO. A interface indica "estimado". Se houver ingrediente não reconhecido, a receita fica marcada como "estimativa parcial". |
-| R08 | P0 · Despensa por texto | Lista simples de ingredientes com estado "Tenho" ou "Acabou". Aceita frases em linguagem natural ("acabou o leite, comprei frango"), interpretadas pela IA com confirmação. |
-| R09 | P0 · Agente de planejamento | Na refeição do dia, o agente consulta o plano, o livro e a despensa e recomenda uma de três ações: **(a)** uma receita salva compatível, **(b)** uma troca de ingrediente ou refeição que respeite as restrições e mantenha a meta em ±10%, ou **(c)** outra refeição possível com o que tem em casa. Mostra o **motivo** em uma ou duas frases. A pessoa aceita (o plano é atualizado) ou recusa. |
-| R10 | P0 · Restrições como regra | Alergia e intolerância são aplicadas por regra determinística antes de qualquer sugestão do agente, do plano ou de uma troca. Uma receita com ingrediente conflitante ou desconhecido não aparece como sugestão. |
-| R11 | P1 · Plano do nutricionista | A pessoa digita ou fotografa o plano do nutricionista, a IA estrutura e esse plano substitui o cálculo do app. |
-| R12 | P1 · Despensa por voz | Ditado pelo microfone do navegador, com o mesmo fluxo de confirmação do R08. |
-| R13 | P1 · Lista de compras | Gerada a partir do plano da semana menos a despensa. |
-| R14 | P1 · Favoritos e histórico | Favoritar receitas e marcar refeições como "feitas". |
+| R01 | PWA e login | Abre no navegador do celular sem instalação. Login com Google no primeiro acesso. Receitas, despensa, restrições e histórico de sugestões ficam na conta. |
+| R02 | Restrições | Logo após o login, pergunta sobre alergias e intolerâncias, com a opção "não tenho". **Alergia exige confirmação explícita** ("nunca vamos sugerir receitas com..."). Preferências (o que não gosta, tipo de dieta) são opcionais e tratadas à parte. Tudo pode ser editado depois. |
+| R03 | Livro de receitas | Importa por link de site ou link do Instagram (legenda). A IA extrai título, ingredientes, quantidades, modo de preparo, porções e tempo, e a pessoa revisa antes de salvar. Mostra crédito e link da fonte. Se a extração falhar, a pessoa completa à mão com o que já foi extraído. |
+| R04 | Alérgeno na receita | Receita com alérgeno declarado ou ingrediente não reconhecido pode ser salva, mas mostra **aviso visível** e nunca entra como sugestão. |
+| R05 | Despensa | Lista de ingredientes com estado "Tenho" ou "Acabou". Entrada por foto (itens ou compra) ou texto livre ("acabou o leite, comprei frango"), interpretada pela IA. **Nada entra sem a confirmação da pessoa.** |
+| R06 | Agente de sugestão | A pessoa escolhe a refeição e o tempo disponível (padrão 40 min). O agente cruza livro e despensa e mostra até 3 opções, cada uma com o motivo em uma ou duas frases: o que usa da despensa e o que falta. A pessoa escolhe uma ou pede outras. |
+| R07 | Busca em sites | Quando nada do livro serve, o agente busca receitas existentes em sites, extrai com o mesmo processo do R03 e aplica os mesmos filtros. A receita escolhida pode ser salva no livro. |
+| R08 | Restrições como regra | Alergia e intolerância são aplicadas por regra determinística antes do agente, e um validador reaplica a regra antes de mostrar qualquer opção. Se tudo for reprovado, o app avisa que não achou opção segura. |
+| R09 | Limite de uso de IA | Limite diário por pessoa para importações e sugestões, com mensagem clara quando atingido. |
 
-## Experiência (caminho principal)
+### R2
 
-1. **Onboarding:** perfil, objetivo, tipo de dieta e restrições, com uma explicação curta de por que cada dado é pedido.
-2. **Meta e plano:** mostra a meta estimada com o aviso orientativo e gera o plano de 7 dias. A pessoa faz login para salvar.
-3. **Livro de receitas:** a pessoa cola um link, revisa a receita extraída e salva. O agente oferece encaixar a receita no plano.
-4. **Despensa:** a pessoa escreve o que tem ou o que acabou.
-5. **Hoje:** o app mostra as refeições do dia. Se faltar ingrediente, o agente sugere uma alternativa com o motivo. A pessoa aceita ou recusa.
+| ID | Requisito | Critério de aceite |
+|---|---|---|
+| R10 | Onboarding de perfil | Coleta idade, sexo, peso, altura, nível de atividade e objetivo. **Menores de 18 anos não recebem plano.** Condição clínica, gestação ou lactação: sem plano calculado, com orientação para procurar um profissional. A finalidade de cada dado é explicada antes da coleta. |
+| R11 | Cálculo da meta | Mifflin-St Jeor × fator de atividade. Déficit de até 500 kcal, superávit de até 300 kcal. **Nunca abaixo de 1.200 kcal (mulheres) / 1.500 kcal (homens) nem da TMB estimada.** Mostrada como "estimativa orientativa", com aviso de que não substitui nutricionista. |
+| R12 | Tipos de dieta | Tradicional, Vegetariana, Vegana, Low carb, Sem glúten, Sem lactose, cada uma com descrição curta. Trocar o tipo recalcula o plano. |
+| R13 | Estimativa nutricional | kcal e macros por porção com base na Tabela TACO, marcados como "estimado" ou "estimativa parcial". |
+| R14 | Plano de 7 dias | Quatro refeições por dia com kcal e tempo, total a até ±10% da meta. Trocar, remover ou fixar uma refeição. A troca passa pelo agente e pelo validador. |
+| R15 | Plano do nutricionista | A pessoa digita ou fotografa o plano, a IA estrutura e ele substitui o cálculo do app. |
+| R16 | Lista de compras inteligente | Gerada a partir do plano da semana menos a despensa. |
+| R17 | Assinatura freemium | Grátis: livro e sugestão do dia. Assinatura: planejamento semanal e lista de compras. |
 
-**Exemplo:** na quarta, o plano tem frango grelhado no almoço, mas a pessoa marcou que o frango acabou. O agente sugere a omelete de espinafre que ela salvou do Instagram, porque tem ovos e espinafre na despensa e a omelete fica 40 kcal abaixo da refeição original. Ela aceita, e o plano do dia é atualizado.
+## Experiência (caminho principal do R1)
+
+1. **Entrada:** login com Google, alergias com confirmação e preferências opcionais.
+2. **Livro:** a pessoa cola um link, revisa a receita extraída e salva.
+3. **Despensa:** tira foto da compra ou escreve o que tem ou o que acabou, e confirma.
+4. **O que cozinho hoje:** escolhe a refeição e o tempo. O agente mostra até 3 opções com o motivo. Ela escolhe e abre a receita.
+
+**Exemplo:** na quarta à noite, a pessoa tem 30 min. O agente sugere a omelete de espinafre que ela salvou do Instagram, porque ela tem ovos e espinafre e a receita leva 15 min. Como segunda opção, traz um macarrão de um site que só pede o tomate que falta.
 
 ## Segurança e conformidade
 
-- **Caráter orientativo:** a meta é uma estimativa. O app não faz prescrição dietética, que é atividade privativa do nutricionista (Lei 8.234/1991), e recomenda acompanhamento profissional. Antes de um lançamento real, os planos-base precisam de revisão por nutricionista.
-- **Travas:** sem plano para menores de 18 anos, piso mínimo de calorias, sem metas agressivas e comunicação sem foco em peso (sem rankings, contagem regressiva ou mensagens de culpa).
-- **Fora do escopo:** condições clínicas, gestação e lactação. Nesses casos, o app orienta procurar um profissional.
-- **LGPD:** peso, objetivo e restrições são dados de saúde. Coletar o mínimo, explicar a finalidade, permitir edição e exclusão da conta, e não enviar o perfil bruto para a IA quando não for necessário.
+- **Alergia (R1):** regra determinística, confirmação na declaração, aviso na receita e validador antes de qualquer sugestão. Meta: zero sugestões com conflito.
+- **Caráter orientativo (R2):** a meta é uma estimativa. O app não faz prescrição dietética, que é atividade privativa do nutricionista (Lei 8.234/1991). Antes de um lançamento real, os planos-base precisam de revisão por nutricionista.
+- **Travas (R2):** sem plano para menores de 18, piso mínimo de calorias, sem metas agressivas e comunicação sem foco em peso.
+- **LGPD:** alergias (R1) e peso e objetivo (R2) são dados de saúde. Coletar o mínimo, explicar a finalidade, permitir edição e exclusão da conta, e não enviar o perfil bruto para a IA quando não for necessário.
+- **Fontes:** sempre mostrar crédito e link da receita original.
 
 ## Métricas
 
-| Métrica | Como medir |
-|---|---|
-| Ativação | Pessoas que concluem o onboarding e salvam um plano ÷ pessoas que iniciam |
-| Uso do livro | Receitas importadas por pessoa na primeira semana; taxa de sucesso da extração |
-| Aceitação do agente | Sugestões aceitas ÷ sugestões exibidas, por tipo (a, b, c) |
-| Aderência ao plano | Refeições mantidas ou trocadas pelo agente ÷ refeições do plano |
-| Segurança | Zero sugestões com conflito de alergia ou intolerância |
-| Custo de IA | Custo por importação e por sugestão do agente |
+| Métrica | Como medir | Release |
+|---|---|---|
+| Ativação | Pessoas que salvam a primeira receita e pedem a primeira sugestão ÷ pessoas que fazem login | R1 |
+| Uso do livro | Receitas importadas por pessoa na primeira semana; taxa de sucesso da extração | R1 |
+| Aceitação do agente | Sugestões escolhidas ÷ sugestões exibidas, separando livro e busca em sites | R1 |
+| Despensa | Itens confirmados sem correção ÷ itens reconhecidos (foto e texto) | R1 |
+| Segurança | Zero sugestões com conflito de alergia ou intolerância | R1 |
+| Custo de IA | Custo por importação, por leitura de foto e por sugestão | R1 |
+| Aderência ao plano | Refeições mantidas ou trocadas pelo agente ÷ refeições do plano | R2 |
+| Conversão | Assinantes ÷ pessoas ativas | R2 |
 
-No case, essas métricas são observadas no teste do protótipo com 3 a 5 pessoas.
+No case, as métricas do R1 são observadas no teste com 3 a 5 pessoas.
 
-## Considerações técnicas (proposta)
+## Considerações técnicas
 
-- **Stack sugerida para o Claude Code:** Next.js como PWA, Supabase (autenticação Google e banco) e API do Claude para extração de receitas e para o agente.
-- **Agente:** recebe só candidatos já filtrados pelas restrições, com plano, despensa e receitas em formato estruturado, e devolve uma ação estruturada (tipo, receita, troca e motivo). Um validador reaplica as regras antes de mostrar a sugestão.
-- **Cálculo da meta e regras de restrição:** código determinístico, fora do modelo.
+A stack e a arquitetura são a próxima etapa. Princípios que valem para qualquer escolha:
+
+- **Agente:** recebe só candidatos já filtrados pelas restrições, com livro e despensa em formato estruturado, e devolve uma ação estruturada (receita, o que usa, o que falta, motivo). Um validador reaplica as regras antes de mostrar.
+- **Regras de restrição e cálculo da meta:** código determinístico, fora do modelo.
 - **Importação:** priorizar dados estruturados de receita quando o site oferecer. No Instagram, usar a legenda do post.
-- **Modelo de dados mínimo:** perfil, meta, plano (dias → refeições → receita), receita (ingredientes normalizados, macros estimados, fonte), despensa (ingrediente, estado) e sugestões do agente (ação, motivo, aceita/recusada).
+- **Modelo de dados mínimo do R1:** conta, restrições, receita (ingredientes normalizados, fonte), despensa (ingrediente, estado) e sugestões (opções, motivo, escolhida ou não).
 
 ## Fases
 
-| Fase | Entrega | Até |
-|---|---|---|
-| 1 | Onboarding, cálculo da meta, tipos de dieta e plano de 7 dias com o catálogo base | 16/12 |
-| 2 | Livro de receitas (importação e estimativa) e despensa por texto | 16/12 |
-| 3 | Agente de planejamento e restrições como regra | Módulo de fechamento |
-| 4 | Teste com 3 a 5 pessoas e ajustes | Módulo de fechamento |
+| Fase | Entrega | Release | Até |
+|---|---|---|---|
+| 1 | Login, restrições e livro de receitas | R1 | 16/12 |
+| 2 | Despensa por foto e texto | R1 | 16/12 |
+| 3 | Agente de sugestão, busca em sites e validador | R1 | 16/12 |
+| 4 | Teste do R1 com 3 a 5 pessoas | R1 | Módulo de fechamento |
+| 5 | Perfil, meta, plano de 7 dias, lista de compras e assinatura | R2 | Módulo de fechamento |
 
 ## Decisões abertas
 
-- Quais fatores de atividade e qual déficit exato usar, e como explicar isso de forma simples?
-- O catálogo base vem de onde (curadoria própria a partir de fontes abertas)? Quem revisa os macros?
-- Até onde a legenda do Instagram é suficiente na prática? Qual a taxa de sucesso aceitável na extração?
-- O plano do nutricionista (R11) entra antes do teste com usuários?
+- Como a busca em sites funciona na prática: quais fontes, quantos resultados e qual o custo por sugestão?
+- Até onde a legenda do Instagram é suficiente? Qual a taxa de sucesso aceitável na extração?
+- Qual o limite diário de uso de IA no R1?
+- *(R2)* Quais fatores de atividade e qual déficit exato usar, e como explicar isso de forma simples?
+- *(R2)* Quem é bloqueado por condição clínica continua usando livro, despensa e agente? (Pelo R1, a resposta natural é sim.)
