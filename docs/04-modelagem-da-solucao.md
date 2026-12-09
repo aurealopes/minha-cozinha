@@ -1,10 +1,12 @@
 # Minha Cozinha | Modelagem da solução
 
-**Versão 0.4 · Fluxo do R1 · 9 de dezembro de 2026**
+**Versão 0.5 · Fluxo do R1 com catálogo base · 9 de dezembro de 2026**
 
-Base: [03 · PRD do MVP (v0.4)](03-prd.md)
+Base: [03 · PRD do MVP (v0.5)](03-prd.md)
 
-> **O que mudou em relação à v0.3:** o fluxo foi recortado para o **R1**. Saem o onboarding de perfil, o cálculo da meta e o plano de 7 dias, que passam para o R2. O agente passa a cruzar o livro de receitas com a despensa e, quando nada serve, busca receitas existentes em sites. As restrições vêm logo depois do login, com confirmação explícita para alergia. O fluxo da v0.3 (com plano alimentar) está no histórico do Git e será a base da modelagem do R2.
+> **O que mudou em relação à v0.4:** entra o **catálogo base** (30 a 50 receitas de até 40 min), que o agente consulta junto com o livro. A importação ganha o **compartilhamento direto do Instagram**. A busca em sites passa a ser só fallback, quando nada do livro nem do catálogo serve. O catálogo base já existia na v0.3 e foi retomado aqui.
+>
+> **v0.4 em relação à v0.3:** o fluxo foi recortado para o **R1**. Saem o onboarding de perfil, o cálculo da meta e o plano de 7 dias, que passam para o R2. O agente passa a cruzar o livro de receitas com a despensa e, quando nada serve, busca receitas existentes em sites. As restrições vêm logo depois do login, com confirmação explícita para alergia. O fluxo da v0.3 (com plano alimentar) está no histórico do Git e será a base da modelagem do R2.
 
 ## Legenda
 
@@ -25,6 +27,7 @@ flowchart LR
   prefs --> home
 
   home["Home: O que cozinho hoje?"]
+  home --> catalog
   home --> book
   home --> pantry
   home --> ask
@@ -38,8 +41,15 @@ flowchart LR
     pText --> pConfirm
   end
 
+  subgraph catalogFlow ["Catálogo base"]
+    catalog["Catálogo base: 30 a 50 receitas de até 40 min, alergênicos marcados"]
+    catalog --> catalogSave["Salvar no livro"]
+  end
+  catalogSave --> saved
+
   subgraph bookFlow ["Livro de receitas"]
     book["Livro"] --> src{"Origem"}
+    src -->|"Compartilhar do Instagram"| extract
     src -->|"Link de site"| extract["IA extrai ingredientes, quantidades, preparo, tempo, porções"]
     src -->|"Link do Instagram: legenda"| extract
     extract --> ok{"Extraiu?"}
@@ -53,11 +63,11 @@ flowchart LR
 
   subgraph suggestFlow ["Sugestão do agente"]
     ask["Pede sugestão: refeição + tempo disponível (padrão 40 min)"]
-    ask --> filter["Filtro determinístico: alergias, tempo, receitas do livro"]
-    filter --> agent["Agente cruza livro + despensa"]
-    agent --> hasMatch{"Algo do livro serve?"}
+    ask --> filter["Filtro determinístico: alergias e tempo, sobre livro + catálogo"]
+    filter --> agent["Agente cruza livro + catálogo com a despensa, priorizando o livro"]
+    agent --> hasMatch{"Algo do livro ou do catálogo serve?"}
     hasMatch -->|"Sim"| opts["Até 3 opções com motivo: o que usa da despensa, o que falta"]
-    hasMatch -->|"Não"| web["Busca receitas existentes em sites"]
+    hasMatch -->|"Não"| web["Fallback: busca receitas existentes em sites"]
     web --> webExtract["Extrai e passa pelo mesmo filtro"]
     webExtract --> opts
     opts --> validator{"Validador: reaplica alergias"}
@@ -77,7 +87,7 @@ flowchart LR
   classDef rule fill:#FDECEC,stroke:#D64545
   classDef r2 fill:#F2F2F2,stroke:#999999,stroke-dasharray:4
   class pPhoto,pText,extract,agent,web,webExtract,opts ia
-  class allergy,allergyConfirm,allergen,warn,filter,validator,none rule
+  class catalog,allergy,allergyConfirm,allergen,warn,filter,validator,none rule
   class plan,shopping,sub r2
 ```
 
@@ -89,14 +99,17 @@ flowchart LR
 | 2 | Alergia é regra: filtro determinístico antes do agente, validador depois e aviso visível na receita salva. Preferência é opcional e só orienta a sugestão. | Alergia é risco real; preferência não. |
 | 3 | Receita com alérgeno ou ingrediente desconhecido pode ser salva, mas nunca vira sugestão. | A pessoa pode cozinhar para outras pessoas. Mantida da v0.3. |
 | 4 | O critério do agente é tempo disponível (40 min por padrão), o que tem na despensa e o que falta. | Sem plano, não há meta calórica para manter. |
-| 5 | Quando nada do livro serve, o agente busca receitas existentes em sites, com a mesma extração e os mesmos filtros, e oferece salvar a escolhida. | Substitui o catálogo base; coerente com não ter catálogo próprio. |
+| 5 | ~~Quando nada do livro serve, o agente busca receitas em sites; sem catálogo base.~~ **Revista na v0.5:** o agente consulta livro e catálogo base; a busca em sites (mesma extração e filtros) é só fallback. | Com o livro vazio no primeiro acesso, o agente não teria o que sugerir, e a busca em sites era cara e arriscada demais para o caminho principal. |
 | 6 | Foto da despensa é de itens ou da compra, sempre com confirmação. Texto livre segue igual. | Esforço mínimo com reconhecimento mais confiável. |
 | 7 | Se o validador reprovar tudo, o app avisa que não achou opção segura. | Nunca mostrar opção duvidosa. |
 | 8 | Limite diário de uso de IA por pessoa. | Custo controlado no teste. |
+| 9 | *(v0.5)* Catálogo base escrito pelo projeto ou de base aberta, sem copiar texto ou foto de sites, com alergênicos marcados na curadoria. | Direito autoral e segurança: o alergênico do catálogo não depende de extração por IA. |
+| 10 | *(v0.5)* Instagram entra por compartilhamento direto ou link colado, os dois pelo mesmo caminho de extração. | No iOS, a PWA não recebe compartilhamento; o link colado é o caminho garantido. |
 
 ## Decisões abertas
 
-- Quais fontes a busca em sites consulta e quantos resultados traz por sugestão?
+- O catálogo base vem de uma base aberta ou é escrito do zero com IA?
+- Quais fontes a busca em sites (fallback) consulta e quantos resultados traz por sugestão?
 - Marcar o que usou da despensa depois de cozinhar fica no R1 como opcional ou sai?
 
 ## Histórico de versões
@@ -105,3 +118,4 @@ flowchart LR
 - **v0.2:** inclusão dos ramos P1 e revisão de sobras reclassificada como P1.
 - **v0.3:** fluxo refeito para a nova direção (PRD v0.3): onboarding com meta, plano de 7 dias, livro de receitas, despensa por texto e agente.
 - **v0.4:** recorte para o R1 (PRD v0.4): login, alergias, livro, despensa por foto e texto e agente com busca em sites. Plano alimentar, lista de compras e assinatura ficam para o R2.
+- **v0.5:** catálogo base retomado no R1, compartilhamento direto do Instagram e busca em sites só como fallback.

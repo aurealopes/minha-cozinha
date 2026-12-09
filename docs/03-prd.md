@@ -1,14 +1,16 @@
 # Minha Cozinha | PRD do MVP
 
-**Versão 0.4 · Divisão em duas releases (R1 e R2) · 9 de dezembro de 2026**
+**Versão 0.5 · Catálogo base no R1 · 9 de dezembro de 2026**
 
-Base: [01 · Problemas & Oportunidades (v3)](01-problemas-e-oportunidades.md) · [02 · Desk Research](02-desk-research.md) · [04 · Modelagem da solução (v0.4)](04-modelagem-da-solucao.md)
+Base: [01 · Problemas & Oportunidades (v3)](01-problemas-e-oportunidades.md) · [02 · Desk Research](02-desk-research.md) · [04 · Modelagem da solução (v0.5)](04-modelagem-da-solucao.md)
 
-> **O que mudou em relação à v0.3:** o produto foi dividido em duas releases. O **R1** entrega o livro de receitas, a despensa e o agente que sugere o que cozinhar com o que tem em casa. O **R2** traz o plano alimentar com as travas, a lista de compras e a assinatura. Os nomes R1 e R2 servem para não confundir as releases com as versões deste documento. A v0.3 está no histórico do Git.
+> **O que mudou em relação à v0.4:** o R1 volta a ter um **catálogo base** pequeno (30 a 50 receitas de até 40 min), a importação ganha o **compartilhamento direto do Instagram** (como no Recime) e a busca em sites vira só **fallback**. Isso revê a decisão 3 da v0.4 ("sem catálogo próprio"): sem receitas no primeiro acesso, o agente não tem o que sugerir, e depender da busca em sites concentrava custo e risco no caminho principal.
+>
+> **v0.4 em relação à v0.3:** o produto foi dividido em duas releases. O **R1** entrega o livro de receitas, a despensa e o agente que sugere o que cozinhar com o que tem em casa. O **R2** traz o plano alimentar com as travas, a lista de compras e a assinatura. Os nomes R1 e R2 servem para não confundir as releases com as versões deste documento. A v0.3 está no histórico do Git.
 
 ## Resumo
 
-O Minha Cozinha é uma PWA mobile-first. A pessoa reúne num livro de receitas digital o que salvou em sites e no Instagram e informa o que tem em casa com o menor esforço possível (foto ou texto). Na hora de decidir o que cozinhar, um agente cruza o livro com a despensa, sugere até três opções que cabem no tempo dela e explica o porquê. Quando nada do livro serve, ele busca receitas que já existem em sites. A pessoa decide.
+O Minha Cozinha é uma PWA mobile-first. A pessoa começa com um catálogo base de receitas rápidas, reúne num livro de receitas digital o que salvou em sites e no Instagram (por link ou compartilhando direto do app) e informa o que tem em casa com o menor esforço possível (foto ou texto). Na hora de decidir o que cozinhar, um agente cruza o livro e o catálogo com a despensa, sugere até três opções que cabem no tempo dela e explica o porquê. Só quando nada serve ele busca receitas que já existem em sites. A pessoa decide.
 
 No R2, o app passa a calcular um plano alimentar orientativo a partir do perfil e do objetivo da pessoa, e o agente passa a sugerir trocas que mantêm a meta.
 
@@ -36,25 +38,28 @@ Entrega do case: **app funcionando**, construído com Claude Code. Meta: R1 roda
 
 | Release | Escopo | Por quê |
 |---|---|---|
-| **R1** | Login, restrições (alergia como risco real), livro de receitas por link, despensa por foto e texto, agente de sugestão com busca em sites e limite de uso de IA. | É o menor caminho que prova a proposta: o que tenho + o que salvei → o que cozinho hoje. Alergia entra já porque é segurança. |
+| **R1** | Login, restrições (alergia como risco real), catálogo base, livro de receitas por link e compartilhamento do Instagram, despensa por foto e texto, agente de sugestão (com busca em sites como fallback) e limite de uso de IA. | É o menor caminho que prova a proposta: o que tenho + o que salvei → o que cozinho hoje. Alergia entra já porque é segurança. |
 | **R2** | Onboarding de perfil, cálculo da meta com travas, tipos de dieta, plano de 7 dias editável, estimativa nutricional, importação do plano do nutricionista, lista de compras inteligente e assinatura freemium. | Depende do R1 funcionando e concentra o risco regulatório (plano alimentar) e de cobrança. |
 | **Fora** | NFC-e, voz, vídeo (Reels/TikTok), dieta cetogênica, condições clínicas, notificações, WhatsApp. | Custo e risco altos para o prazo; WhatsApp descartado pelo custo das mensagens. |
 
-### Decisões do recorte (v0.4)
+### Decisões do recorte (v0.4, revistas na v0.5)
 
 | # | Decisão | Motivo |
 |---|---|---|
 | 1 | No R1, o agente usa como critério o tempo disponível (40 min por padrão), o que tem na despensa e o que falta comprar. A meta calórica só entra no R2. | Sem plano alimentar, não existe meta para manter. |
 | 2 | A estimativa nutricional (TACO) passa para o R2. | Sem meta, ela não muda nenhuma decisão no R1 e custa construção. |
-| 3 | Sai o catálogo base curado. Quando nada do livro serve, o agente busca receitas existentes em sites, usa a mesma extração do livro e oferece salvar. | Coerente com a decisão de não depender de catálogo próprio. É o ponto mais caro e arriscado do R1. |
+| 3 | ~~Sai o catálogo base curado; o agente busca receitas em sites quando nada do livro serve.~~ **Revista na v0.5:** catálogo base de 30 a 50 receitas no R1, e a busca em sites fica só como fallback. | A primeira sugestão precisa funcionar com o livro vazio, e a busca em sites era o ponto mais caro e arriscado do caminho principal. |
 | 4 | A foto da despensa entra no R1 como foto de itens ou da compra, não da geladeira aberta, sempre com confirmação da pessoa. | Esforço mínimo para informar o que tem, com um reconhecimento mais confiável que a geladeira cheia. |
 | 5 | Login com Google logo no início, antes das restrições. | Salvar receitas exige conta e o R1 gira em torno do livro. Evita guardar alergia no navegador antes da conta. O custo é pedir um passo antes de mostrar valor. |
 | 6 | Limite de uso de IA por pessoa já no R1, mesmo sem assinatura. | Controla o custo no teste e prepara o freemium do R2. |
+| 7 | *(v0.5)* Catálogo base com 30 a 50 receitas de até 40 min, curadas com ajuda de IA, com ingredientes normalizados, tempo e alergênicos marcados. **Nada de copiar texto ou foto de sites:** as receitas são escritas e licenciadas pelo projeto ou vêm de uma base aberta. | Resolve o livro vazio sem risco de direito autoral. |
+| 8 | *(v0.5)* Importação do Instagram também por compartilhamento direto (menu "Compartilhar" do app), como no Recime, além do link colado. | Esforço mínimo: a pessoa salva sem sair do Instagram. |
 
 ## Histórias de usuário
 
 **R1**
-- Como alguém que salva receitas no Instagram, quero colar o link e ter a receita organizada no meu livro.
+- Como alguém que salva receitas no Instagram, quero compartilhar o post direto para o app (ou colar o link) e ter a receita organizada no meu livro.
+- Como alguém que acabou de entrar, quero ter receitas para usar antes de salvar as minhas.
 - Como alguém que chega cansada em casa, quero saber o que dá para cozinhar em até 40 min com o que tenho.
 - Como alguém que não quer digitar tudo o que comprou, quero tirar uma foto e só confirmar.
 - Como alguém com alergia, quero cadastrar uma vez e nunca receber uma sugestão com aquele ingrediente.
@@ -73,11 +78,11 @@ Entrega do case: **app funcionando**, construído com Claude Code. Meta: R1 roda
 |---|---|---|
 | R01 | PWA e login | Abre no navegador do celular sem instalação. Login com Google no primeiro acesso. Receitas, despensa, restrições e histórico de sugestões ficam na conta. |
 | R02 | Restrições | Logo após o login, pergunta sobre alergias e intolerâncias, com a opção "não tenho". **Alergia exige confirmação explícita** ("nunca vamos sugerir receitas com..."). Preferências (o que não gosta, tipo de dieta) são opcionais e tratadas à parte. Tudo pode ser editado depois. |
-| R03 | Livro de receitas | Importa por link de site ou link do Instagram (legenda). A IA extrai título, ingredientes, quantidades, modo de preparo, porções e tempo, e a pessoa revisa antes de salvar. Mostra crédito e link da fonte. Se a extração falhar, a pessoa completa à mão com o que já foi extraído. |
+| R03 | Livro de receitas | Importa por link de site, link do Instagram (legenda) ou **compartilhamento direto do Instagram** para o app. A IA extrai título, ingredientes, quantidades, modo de preparo, porções e tempo, e a pessoa revisa antes de salvar. Mostra crédito e link da fonte. Se a extração falhar, a pessoa completa à mão com o que já foi extraído. |
 | R04 | Alérgeno na receita | Receita com alérgeno declarado ou ingrediente não reconhecido pode ser salva, mas mostra **aviso visível** e nunca entra como sugestão. |
 | R05 | Despensa | Lista de ingredientes com estado "Tenho" ou "Acabou". Entrada por foto (itens ou compra) ou texto livre ("acabou o leite, comprei frango"), interpretada pela IA. **Nada entra sem a confirmação da pessoa.** |
-| R06 | Agente de sugestão | A pessoa escolhe a refeição e o tempo disponível (padrão 40 min). O agente cruza livro e despensa e mostra até 3 opções, cada uma com o motivo em uma ou duas frases: o que usa da despensa e o que falta. A pessoa escolhe uma ou pede outras. |
-| R07 | Busca em sites | Quando nada do livro serve, o agente busca receitas existentes em sites, extrai com o mesmo processo do R03 e aplica os mesmos filtros. A receita escolhida pode ser salva no livro. |
+| R06 | Agente de sugestão | A pessoa escolhe a refeição e o tempo disponível (padrão 40 min). O agente cruza livro, catálogo base e despensa, priorizando o livro, e mostra até 3 opções, cada uma com o motivo em uma ou duas frases: o que usa da despensa e o que falta. A pessoa escolhe uma ou pede outras. |
+| R07 | Catálogo base e busca em sites | **Catálogo base:** 30 a 50 receitas de até 40 min, com ingredientes normalizados, tempo, porções e alergênicos marcados, escritas pelo projeto ou de base aberta, navegáveis e salváveis no livro. **Busca em sites (fallback):** quando nada do livro nem do catálogo serve, o agente busca receitas existentes em sites, extrai com o mesmo processo do R03 e aplica os mesmos filtros. A receita escolhida pode ser salva no livro. |
 | R08 | Restrições como regra | Alergia e intolerância são aplicadas por regra determinística antes do agente, e um validador reaplica a regra antes de mostrar qualquer opção. Se tudo for reprovado, o app avisa que não achou opção segura. |
 | R09 | Limite de uso de IA | Limite diário por pessoa para importações e sugestões, com mensagem clara quando atingido. |
 
@@ -97,7 +102,7 @@ Entrega do case: **app funcionando**, construído com Claude Code. Meta: R1 roda
 ## Experiência (caminho principal do R1)
 
 1. **Entrada:** login com Google, alergias com confirmação e preferências opcionais.
-2. **Livro:** a pessoa cola um link, revisa a receita extraída e salva.
+2. **Livro:** a pessoa navega pelo catálogo base ou salva uma receita própria, compartilhando do Instagram ou colando um link, e revisa o que foi extraído.
 3. **Despensa:** tira foto da compra ou escreve o que tem ou o que acabou, e confirma.
 4. **O que cozinho hoje:** escolhe a refeição e o tempo. O agente mostra até 3 opções com o motivo. Ela escolhe e abre a receita.
 
@@ -109,7 +114,7 @@ Entrega do case: **app funcionando**, construído com Claude Code. Meta: R1 roda
 - **Caráter orientativo (R2):** a meta é uma estimativa. O app não faz prescrição dietética, que é atividade privativa do nutricionista (Lei 8.234/1991). Antes de um lançamento real, os planos-base precisam de revisão por nutricionista.
 - **Travas (R2):** sem plano para menores de 18, piso mínimo de calorias, sem metas agressivas e comunicação sem foco em peso.
 - **LGPD:** alergias (R1) e peso e objetivo (R2) são dados de saúde. Coletar o mínimo, explicar a finalidade, permitir edição e exclusão da conta, e não enviar o perfil bruto para a IA quando não for necessário.
-- **Fontes:** sempre mostrar crédito e link da receita original.
+- **Fontes e direitos:** sempre mostrar crédito e link da receita original. O catálogo base não copia texto nem foto de terceiros.
 
 ## Métricas
 
@@ -117,7 +122,8 @@ Entrega do case: **app funcionando**, construído com Claude Code. Meta: R1 roda
 |---|---|---|
 | Ativação | Pessoas que salvam a primeira receita e pedem a primeira sugestão ÷ pessoas que fazem login | R1 |
 | Uso do livro | Receitas importadas por pessoa na primeira semana; taxa de sucesso da extração | R1 |
-| Aceitação do agente | Sugestões escolhidas ÷ sugestões exibidas, separando livro e busca em sites | R1 |
+| Aceitação do agente | Sugestões escolhidas ÷ sugestões exibidas, separando livro, catálogo e busca em sites | R1 |
+| Uso do fallback | Sugestões que precisaram de busca em sites ÷ total (indica se o catálogo é suficiente) | R1 |
 | Despensa | Itens confirmados sem correção ÷ itens reconhecidos (foto e texto) | R1 |
 | Segurança | Zero sugestões com conflito de alergia ou intolerância | R1 |
 | Custo de IA | Custo por importação, por leitura de foto e por sugestão | R1 |
@@ -133,21 +139,23 @@ A stack e a arquitetura são a próxima etapa. Princípios que valem para qualqu
 - **Agente:** recebe só candidatos já filtrados pelas restrições, com livro e despensa em formato estruturado, e devolve uma ação estruturada (receita, o que usa, o que falta, motivo). Um validador reaplica as regras antes de mostrar.
 - **Regras de restrição e cálculo da meta:** código determinístico, fora do modelo.
 - **Importação:** priorizar dados estruturados de receita quando o site oferecer. No Instagram, usar a legenda do post.
-- **Modelo de dados mínimo do R1:** conta, restrições, receita (ingredientes normalizados, fonte), despensa (ingrediente, estado) e sugestões (opções, motivo, escolhida ou não).
+- **Compartilhamento do Instagram:** numa PWA depende da Web Share Target API, que funciona no Android com o app instalado, mas **não no iOS**. No iPhone, o caminho é copiar e colar o link. Decidir na arquitetura se isso basta.
+- **Modelo de dados mínimo do R1:** conta, restrições, receita (ingredientes normalizados, alergênicos, fonte, origem: catálogo ou pessoa), despensa (ingrediente, estado) e sugestões (opções, motivo, escolhida ou não).
 
 ## Fases
 
 | Fase | Entrega | Release | Até |
 |---|---|---|---|
-| 1 | Login, restrições e livro de receitas | R1 | 16/12 |
+| 1 | Login, restrições, catálogo base e livro de receitas | R1 | 16/12 |
 | 2 | Despensa por foto e texto | R1 | 16/12 |
-| 3 | Agente de sugestão, busca em sites e validador | R1 | 16/12 |
+| 3 | Agente de sugestão, validador e busca em sites (fallback) | R1 | 16/12 |
 | 4 | Teste do R1 com 3 a 5 pessoas | R1 | Módulo de fechamento |
 | 5 | Perfil, meta, plano de 7 dias, lista de compras e assinatura | R2 | Módulo de fechamento |
 
 ## Decisões abertas
 
-- Como a busca em sites funciona na prática: quais fontes, quantos resultados e qual o custo por sugestão?
+- O catálogo base vem de uma base aberta ou é escrito do zero com IA? Quem revisa tempo e alergênicos?
+- Como a busca em sites (fallback) funciona na prática: quais fontes, quantos resultados e qual o custo por sugestão?
 - Até onde a legenda do Instagram é suficiente? Qual a taxa de sucesso aceitável na extração?
 - Qual o limite diário de uso de IA no R1?
 - *(R2)* Quais fatores de atividade e qual déficit exato usar, e como explicar isso de forma simples?

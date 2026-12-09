@@ -1,10 +1,12 @@
 # Minha Cozinha: Problemas & Oportunidades
 
-**Versão 3 · 9 de dezembro de 2026**
+**Versão 3.1 · 9 de dezembro de 2026**
 
 > **Mudança de direção (v2).** A v1 focava em sugerir receitas com o que a pessoa tem em casa. A v2 conecta a despensa a um **plano alimentar** e a um **livro de receitas digital**, coordenados por um **agente de planejamento de refeições**. A v1 está no histórico do Git.
 
-> **Divisão em releases (v3).** A entrega foi dividida em duas releases. O **R1** traz login, alergias como risco real, livro de receitas, despensa por foto e texto e o agente que sugere o que cozinhar com o que tem em casa. O **R2** traz o plano alimentar com as travas, a lista de compras inteligente e a assinatura. Detalhes no [PRD v0.4](03-prd.md).
+> **Divisão em releases (v3).** A entrega foi dividida em duas releases. O **R1** traz login, alergias como risco real, livro de receitas, despensa por foto e texto e o agente que sugere o que cozinhar com o que tem em casa. O **R2** traz o plano alimentar com as travas, a lista de compras inteligente e a assinatura. Detalhes no [PRD v0.5](03-prd.md).
+
+> **Catálogo base (v3.1).** A ideia de depender só de receitas existentes em sites foi revista. O R1 tem um catálogo base pequeno (30 a 50 receitas de até 40 min, sem copiar texto ou foto de terceiros) para a pessoa ter o que usar desde o primeiro acesso. A busca em sites fica como fallback.
 
 ## Nome da iniciativa
 Minha Cozinha: planejamento alimentar com o que tenho em casa
@@ -43,7 +45,8 @@ Pessoas adultas que têm um objetivo de corpo (emagrecer, manter ou ganhar massa
 - **Restrições alimentares:** alergia e intolerância como regra fixa, não como sugestão para a IA
 - **LGPD:** peso, objetivo e restrições são dados de saúde
 - **Concorrência:** apps de dieta e contagem de calorias (MyFitnessPal, FatSecret, Lifesum, Alimente-se, Vitamenu), apps de receitas e IAs genéricas
-- **Importação de receitas:** os sites mudam de formato, e receita só em vídeo exige transcrição
+- **Importação de receitas:** os sites mudam de formato, receita só em vídeo exige transcrição, e o compartilhamento direto do Instagram para uma PWA não funciona no iOS
+- **Direito autoral:** o catálogo base não pode copiar texto nem foto de sites
 - **Custo de IA** por uso, que pesa num modelo freemium
 
 ## Como a IA pode ajudar?
@@ -52,7 +55,8 @@ Pessoas adultas que têm um objetivo de corpo (emagrecer, manter ou ganhar massa
 - **Estimativa nutricional** das receitas importadas, para encaixá-las no plano *(R2)*
 - **Ajuste do plano** *(R2)*: troca uma refeição por outra equivalente quando a pessoa não tem um ingrediente ou não quer aquele prato
 - **Despensa por foto ou texto:** foto dos itens ou da compra, ou frases como "acabou o leite, comprei frango", sempre com confirmação *(voz fica fora por enquanto)*
-- **Busca de receitas existentes** em sites quando nada do livro serve, sem catálogo próprio
+- **Curadoria do catálogo base:** a IA ajuda a escrever e normalizar receitas rápidas, com tempo e alergênicos marcados e revisão humana
+- **Busca de receitas existentes** em sites como fallback, quando nada do livro nem do catálogo serve
 
 ---
 Base: [case original de 2021](https://aurealopes.notion.site/Minha-Cozinha-4355b686b1fc47ed833cb706725863bc) (curso de UX da Awari)
