@@ -21,6 +21,19 @@ Um agente de planejamento de refeições que consulta o plano, o livro de receit
 | 03 | [PRD do MVP](docs/03-prd.md) | 🟡 v0.6 em validação (R1/R2) |
 | 04 | [Modelagem da solução](docs/04-modelagem-da-solucao.md) | 🟡 v0.6 em validação (fluxo do R1) |
 | 05 | [Arquitetura do R1 (ADR 001)](docs/05-arquitetura-r1.md) | ✅ aprovada |
+| 06 | [Setup do R1 e testes de risco](docs/06-setup-r1.md) | 🟡 em andamento |
+
+## Rodando localmente
+
+Precisa de Node 22 e de um projeto no Supabase (passo a passo em [docs/06](docs/06-setup-r1.md)).
+
+```bash
+npm install
+cp .env.example .env.local   # preencha com as chaves do seu Supabase
+npm run dev                  # http://localhost:3000
+```
+
+Stack: Next.js (App Router) como PWA, Supabase e API do Claude. Regras de código em [CLAUDE.md](CLAUDE.md).
 
 ## Autora
 
