@@ -17,14 +17,16 @@ Leia também o `AGENTS.md` (gerado pelo Next.js): a versão do Next aqui é mais
 6. Mudanças no banco vão como migration nova em `supabase/migrations/` (nunca editar uma migration já aplicada).
 
 ## Estrutura
+- `src/lib/allergy/`: lista de alergias, dicionário e `checkRecipe` (a função única de checagem de alergia), com testes.
 - `src/proxy.ts`: renova a sessão do Supabase e manda para `/login` quem não está logado (no Next 16, middleware se chama proxy).
 - `src/lib/supabase/`: clientes do navegador, do servidor, do proxy e admin.
 - `src/app/diagnostico/`: telas dos testes de risco do setup (login na PWA e Instagram). Descartáveis.
 - `src/lib/spikes/`: código de experimento. Não reaproveitar em produção sem revisar.
 
 ## Comandos
-- `npm run dev`, `npm run lint`, `npm run typecheck`, `npm run build`.
-- O CI roda lint, typecheck e build em todo PR.
+- `npm run dev`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+- `npm run dicionario:doc` regera `docs/07-dicionario-alergenicos.md` depois de mudar o dicionário (o teste falha se estiver desatualizado).
+- O CI roda lint, typecheck, testes e build em todo PR.
 
 ## Como trabalhar
 - Código por PR; docs podem ir direto na `main`.
