@@ -2,8 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { checkIngredient, checkRecipe, type Restrictions } from "@/lib/allergy/check";
-import { saveRecipeAction } from "@/lib/import/actions";
-import type { Draft, DraftIngredient } from "@/lib/import/schema";
+import type { Draft, DraftIngredient, SaveInput } from "@/lib/import/schema";
 import { IngredientBadge, RecipeWarning } from "@/components/recipe/allergy-ui";
 import { ui } from "@/components/ui";
 
@@ -19,15 +18,25 @@ function toInt(v: string): number | null {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
-/** Revisão do que a IA leu. Nada é salvo até o clique em "Salvar no livro". */
-export function ReviewForm({
+/**
+ * Formulário da receita: revisão do que a IA leu (importar) e edição (livro).
+ * Nada é salvo até o clique no botão principal; o servidor revalida tudo.
+ */
+export function RecipeForm({
   draft,
   restrictions,
+  onSubmit,
+  submitLabel,
+  secondary,
   onRestart,
 }: {
   draft: Draft;
   restrictions: Restrictions;
-  onRestart: () => void;
+  onSubmit: (input: SaveInput) => Promise<{ ok: false; message: string } | void>;
+  submitLabel: string;
+  secondary: { label: string; onClick: () => void };
+  /** Só na importação: volta para colar o texto ou mandar print. */
+  onRestart?: () => void;
 }) {
   const [title, setTitle] = useState(draft.title);
   const [servings, setServings] = useState(draft.servings?.toString() ?? "");
@@ -53,7 +62,7 @@ export function ReviewForm({
   function save() {
     setError(null);
     startSaving(async () => {
-      const result = await saveRecipeAction({
+      const result = await onSubmit({
         origin: draft.origin,
         sourceUrl: draft.sourceUrl,
         sourceName: sourceName.trim() || null,
@@ -69,22 +78,24 @@ export function ReviewForm({
         steps: steps.split("\n").map((s) => s.trim()).filter(Boolean),
       });
       // Só volta se deu erro; no sucesso o servidor redireciona para a receita.
-      if (result && !result.ok) setError(result.message);
+      if (result) setError(result.message);
     });
   }
 
   return (
     <div className="flex flex-col gap-6">
-      <p className={ui.lead}>Confira o que foi lido e corrija o que precisar antes de salvar.</p>
-
       {draft.missing.length > 0 && (
         <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
           <p>
             O conteúdo não trouxe {draft.missing.map((m) => MISSING_LABEL[m]).join(", ")}. Complete à mão
-            ou{" "}
-            <button type="button" onClick={onRestart} className="underline">
-              cole o texto ou mande um print
-            </button>
+            {onRestart && (
+              <>
+                {" "}ou{" "}
+                <button type="button" onClick={onRestart} className="underline">
+                  cole o texto ou mande um print
+                </button>
+              </>
+            )}
             .
           </p>
         </div>
@@ -185,10 +196,10 @@ export function ReviewForm({
 
       <div className="flex flex-col gap-3">
         <button type="button" onClick={save} disabled={saving} className={ui.primary}>
-          {saving ? "Salvando…" : "Salvar no livro"}
+          {saving ? "Salvando…" : submitLabel}
         </button>
-        <button type="button" onClick={onRestart} className={ui.secondary}>
-          Descartar e importar outra
+        <button type="button" onClick={secondary.onClick} className={ui.secondary}>
+          {secondary.label}
         </button>
       </div>
     </div>

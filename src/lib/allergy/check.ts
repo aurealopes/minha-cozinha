@@ -25,7 +25,7 @@ export type IngredientStatus =
   | "ok"
   | "alergeno" // contém um alergênico da pessoa (da lista)
   | "outra" // casou pelo nome com uma alergia digitada pela pessoa
-  | "rotulo" // industrializado: a composição varia por marca
+  | "rotulo" // industrializado que pode ter um alergênico da pessoa, conforme a marca
   | "desconhecido"; // fora do dicionário
 
 export type IngredientCheck = {
@@ -35,6 +35,8 @@ export type IngredientCheck = {
   allergens: AllergenId[];
   /** Termos digitados pela pessoa que casaram com este ingrediente. */
   otherMatches: string[];
+  /** Alergênicos da pessoa que PODEM estar no produto, conforme a marca (aviso, não bloqueio). */
+  labelAllergens: AllergenId[];
   recognized: boolean;
   industrializado: boolean;
 };
@@ -45,9 +47,13 @@ export type RecipeCheck = {
   otherMatches: string[];
   hasUnknown: boolean;
   hasLabelCheck: boolean;
-  /** true = pode entrar como sugestão do agente. */
+  /** Ingredientes que pedem conferir o rótulo, com o que pode haver neles. */
+  labelChecks: { rawText: string; allergens: AllergenId[] }[];
+  /** true = pode entrar como sugestão do agente (o aviso de rótulo vai junto). */
   safeForSuggestion: boolean;
-  /** true = a receita precisa mostrar aviso para esta pessoa. */
+  /** "bloqueio" = aviso vermelho e fora das sugestões; "rotulo" = aviso amarelo. */
+  severity: "nenhuma" | "rotulo" | "bloqueio";
+  /** true = a receita precisa mostrar algum aviso para esta pessoa. */
   showWarning: boolean;
 };
 
@@ -119,32 +125,54 @@ export function checkIngredient(ing: IngredientInput, r: Restrictions): Ingredie
   );
   const otherMatches = r.otherAllergies.filter((term) => texts.some((t) => matchesTerm(t, term)));
   const recognized = entries.length > 0;
-  const industrializado = entries.some((e) => e.industrializado);
+  const industrializado = entries.some((e) => e.mayContain !== undefined);
+  const labelAllergens = ALLERGEN_IDS.filter(
+    (a) => personal.has(a) && !allergens.includes(a) && entries.some((e) => e.mayContain?.includes(a)),
+  );
   const anyAllergy = hasAnyAllergy(r);
+  // Alergia digitada fora da lista: não sabemos a composição do industrializado.
+  const labelForOther = r.otherAllergies.length > 0 && industrializado;
 
   let status: IngredientStatus = "ok";
   if (allergens.length > 0) status = "alergeno";
   else if (otherMatches.length > 0) status = "outra";
   else if (anyAllergy && !recognized) status = "desconhecido";
-  else if (anyAllergy && industrializado) status = "rotulo";
+  else if (labelAllergens.length > 0 || labelForOther) status = "rotulo";
 
-  return { status, entries: entries.map((e) => e.id), allergens, otherMatches, recognized, industrializado };
+  return {
+    status,
+    entries: entries.map((e) => e.id),
+    allergens,
+    otherMatches,
+    labelAllergens,
+    recognized,
+    industrializado,
+  };
 }
 
 export function checkRecipe(ingredients: IngredientInput[], r: Restrictions): RecipeCheck {
   const checks = ingredients.map((i) => checkIngredient(i, r));
+  const labelChecks = checks.flatMap((c, i) =>
+    c.status === "rotulo"
+      ? [{ rawText: ingredients[i].rawText || ingredients[i].name, allergens: c.labelAllergens }]
+      : [],
+  );
   const allergens = ALLERGEN_IDS.filter((a) => checks.some((c) => c.allergens.includes(a)));
   const otherMatches = [...new Set(checks.flatMap((c) => c.otherMatches))];
   const hasUnknown = checks.some((c) => c.status === "desconhecido");
   const hasLabelCheck = checks.some((c) => c.status === "rotulo");
-  const safeForSuggestion = checks.every((c) => c.status === "ok");
+  // Decisão de 10/12: "confira o rótulo" avisa, mas não bloqueia a sugestão.
+  const safeForSuggestion = checks.every((c) => c.status === "ok" || c.status === "rotulo");
+  const severity = !safeForSuggestion ? "bloqueio" : hasLabelCheck ? "rotulo" : "nenhuma";
   return {
     ingredients: checks,
     allergens,
     otherMatches,
     hasUnknown,
     hasLabelCheck,
+    labelChecks,
     safeForSuggestion,
-    showWarning: !safeForSuggestion,
+    severity,
+    showWarning: severity !== "nenhuma",
   };
 }

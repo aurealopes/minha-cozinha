@@ -59,6 +59,7 @@ Teto realista por pessoa num dia de uso intenso: ~US$ 0,25. Teste com 5 pessoas 
 - **Ingrediente fora do dicionário = desconhecido = receita bloqueada para sugestão** (já previsto no R04).
 - O filtro roda antes do agente, e o validador reaplica a mesma função na saída do agente. Mesma função, dois pontos.
 - Cobertura do dicionário no R1: os alergênicos da lista da Anvisa (RDC 26/2015), mais lactose e glúten.
+- *(10/12)* **Industrializado ("confira o rótulo")**: produtos cuja composição varia por marca (fermento, caldo, molho pronto, embutidos) têm no dicionário a lista do que *podem* conter. Quem tem um desses alergênicos vê um aviso amarelo "confira o rótulo", mas a receita **pode ser sugerida**, com o aviso junto. Quem tem alergia digitada fora da lista vê o aviso em todo industrializado. Alérgeno certo e ingrediente desconhecido continuam bloqueando.
 
 ## 6. Limite diário de IA
 

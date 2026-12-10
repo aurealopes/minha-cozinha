@@ -1,9 +1,18 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import type { Origin } from "@/lib/import/schema";
+
+export type RecipeIngredient = {
+  rawText: string;
+  name: string;
+  quantity: number | null;
+  unit: string | null;
+  dictionaryId: string | null;
+};
 
 export type Recipe = {
   id: string;
-  origin: "site" | "instagram" | "texto" | "print";
+  origin: Origin;
   sourceUrl: string | null;
   sourceName: string | null;
   title: string;
@@ -11,23 +20,28 @@ export type Recipe = {
   totalMinutes: number | null;
   steps: string[];
   createdAt: string;
-  ingredients: { rawText: string; name: string; dictionaryId: string | null }[];
+  ingredients: RecipeIngredient[];
 };
 
-/** Uma receita da pessoa logada (o RLS garante que é dela), ou null. */
-export async function getRecipe(id: string): Promise<Recipe | null> {
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("recipes")
-    .select(
-      "id, origin, source_url, source_name, title, servings, total_minutes, steps, created_at, recipe_ingredients(raw_text, name, dictionary_id, position)",
-    )
-    .eq("id", id)
-    .order("position", { referencedTable: "recipe_ingredients" })
-    .maybeSingle();
-  if (error) throw new Error(`Não deu para ler a receita: ${error.message}`);
-  if (!data) return null;
+type Row = {
+  id: string;
+  origin: Origin;
+  source_url: string | null;
+  source_name: string | null;
+  title: string;
+  servings: number | null;
+  total_minutes: number | null;
+  steps: string[] | null;
+  created_at: string;
+  recipe_ingredients:
+    | { raw_text: string; name: string; quantity: number | string | null; unit: string | null; dictionary_id: string | null }[]
+    | null;
+};
+
+const SELECT =
+  "id, origin, source_url, source_name, title, servings, total_minutes, steps, created_at, recipe_ingredients(raw_text, name, quantity, unit, dictionary_id, position)";
+
+function toRecipe(data: Row): Recipe {
   return {
     id: data.id,
     origin: data.origin,
@@ -38,12 +52,43 @@ export async function getRecipe(id: string): Promise<Recipe | null> {
     totalMinutes: data.total_minutes,
     steps: data.steps ?? [],
     createdAt: data.created_at,
-    ingredients: (data.recipe_ingredients ?? []).map(
-      (i: { raw_text: string; name: string; dictionary_id: string | null }) => ({
-        rawText: i.raw_text,
-        name: i.name,
-        dictionaryId: i.dictionary_id,
-      }),
-    ),
+    ingredients: (data.recipe_ingredients ?? []).map((i) => ({
+      rawText: i.raw_text,
+      name: i.name,
+      quantity: i.quantity === null ? null : Number(i.quantity),
+      unit: i.unit,
+      dictionaryId: i.dictionary_id,
+    })),
   };
+}
+
+export function isRecipeId(id: string) {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+}
+
+/** Uma receita da pessoa logada (o RLS garante que é dela), ou null. */
+export async function getRecipe(id: string): Promise<Recipe | null> {
+  if (!isRecipeId(id)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("recipes")
+    .select(SELECT)
+    .eq("id", id)
+    .order("position", { referencedTable: "recipe_ingredients" })
+    .maybeSingle();
+  if (error) throw new Error(`Não deu para ler a receita: ${error.message}`);
+  return data ? toRecipe(data as Row) : null;
+}
+
+/** Livro da pessoa, mais recentes primeiro. */
+export async function listRecipes(): Promise<Recipe[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("recipes")
+    .select(SELECT)
+    .order("created_at", { ascending: false })
+    .order("position", { referencedTable: "recipe_ingredients" })
+    .limit(500);
+  if (error) throw new Error(`Não deu para ler o livro: ${error.message}`);
+  return ((data ?? []) as Row[]).map(toRecipe);
 }

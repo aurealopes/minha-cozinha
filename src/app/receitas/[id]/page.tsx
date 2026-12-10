@@ -5,6 +5,7 @@ import { getRecipe } from "@/lib/recipes";
 import { requireRestrictions } from "@/lib/restrictions";
 import { IngredientBadge, RecipeWarning } from "@/components/recipe/allergy-ui";
 import { ui } from "@/components/ui";
+import { DeleteRecipe } from "./delete-recipe";
 
 const ORIGIN_LABEL = { site: "Site", instagram: "Instagram", texto: "Texto colado", print: "Print" };
 
@@ -22,13 +23,13 @@ export default async function ReceitaPage({ params, searchParams }: PageProps<"/
 
   return (
     <main className={ui.page}>
-      <Link href="/" className={ui.link}>
-        ← Início
+      <Link href="/livro" className={ui.link}>
+        ← Meu livro
       </Link>
 
-      {sp.salva === "1" && (
+      {(sp.salva === "1" || sp.editada === "1") && (
         <p role="status" className="text-sm text-green-700 dark:text-green-400">
-          Receita salva no seu livro.
+          {sp.salva === "1" ? "Receita salva no seu livro." : "Receita atualizada."}
         </p>
       )}
 
@@ -78,6 +79,13 @@ export default async function ReceitaPage({ params, searchParams }: PageProps<"/
           </>
         )}
       </section>
+
+      <div className="flex flex-col gap-3">
+        <Link href={`/receitas/${recipe.id}/editar`} className={ui.secondary}>
+          Editar
+        </Link>
+        <DeleteRecipe id={recipe.id} />
+      </div>
     </main>
   );
 }

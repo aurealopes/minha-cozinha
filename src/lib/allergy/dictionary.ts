@@ -8,8 +8,11 @@ import type { AllergenId } from "./allergens";
 // - Plural simples já é reconhecido ("ovos" casa com "ovo"); plural irregular entra como sinônimo.
 // - Nome mais longo vence o mais curto que está dentro dele: "leite de coco" não marca "leite",
 //   "noz-moscada" não marca "noz". Por isso compostos ambíguos precisam de entrada própria.
-// - `industrializado`: produto cuja receita varia por marca. Para quem tem alergia,
-//   vira "confira o rótulo" e não entra em sugestão.
+// - `mayContain`: produto industrializado cuja composição varia por marca. Lista os
+//   alergênicos que PODEM aparecer conforme a marca. Quem tem um deles vê "confira o
+//   rótulo" (aviso amarelo); a receita pode ser sugerida, com o aviso junto (decisão
+//   de 10/12). Quem tem alergia digitada fora da lista vê o aviso em todo industrializado.
+// - `allergens` é o que o ingrediente tem de fato: bloqueia a sugestão.
 // - Na dúvida, marque o alergênico. Falso positivo só esconde uma receita;
 //   falso negativo pode machucar alguém.
 
@@ -17,7 +20,8 @@ export type DictionaryEntry = {
   id: string;
   names: string[];
   allergens: AllergenId[];
-  industrializado?: true;
+  /** Industrializado: alergênicos que podem aparecer conforme a marca. */
+  mayContain?: AllergenId[];
 };
 
 const L: AllergenId[] = ["leite", "lactose"];
@@ -30,39 +34,40 @@ export const DICTIONARY: DictionaryEntry[] = [
   { id: "leite-condensado", names: ["leite condensado"], allergens: L },
   { id: "doce-de-leite", names: ["doce de leite"], allergens: L },
   { id: "manteiga", names: ["manteiga", "manteiga sem sal", "manteiga com sal", "manteiga de garrafa", "ghee", "manteiga ghee"], allergens: L },
-  { id: "margarina", names: ["margarina", "creme vegetal"], allergens: [...L, "soja"], industrializado: true },
+  { id: "margarina", names: ["margarina", "creme vegetal"], allergens: [...L, "soja"], mayContain: [] },
   { id: "queijo", names: ["queijo", "queijo ralado", "queijo minas", "queijo prato", "queijo coalho", "queijo branco", "queijo canastra", "queijo cottage", "cottage", "mussarela", "muçarela", "mozarela", "mozzarella", "parmesao", "parmesão", "provolone", "gorgonzola", "brie", "camembert", "gouda", "emmental", "gruyere", "pecorino", "grana padano", "burrata", "mascarpone", "ricota", "catupiry", "requeijao", "cream cheese", "queijo cremoso"], allergens: L },
   { id: "queijo-sem-lactose", names: ["queijo sem lactose", "mussarela sem lactose"], allergens: ["leite"] },
   { id: "iogurte", names: ["iogurte", "iogurte natural", "iogurte grego", "coalhada", "kefir", "leitelho", "buttermilk"], allergens: L },
-  { id: "soro-de-leite", names: ["soro de leite", "whey", "whey protein"], allergens: L, industrializado: true },
-  { id: "chocolate", names: ["chocolate", "chocolate ao leite", "chocolate meio amargo", "chocolate amargo", "chocolate branco", "gotas de chocolate", "chocolate em barra", "granulado", "achocolatado", "chocolate em po", "nutella", "creme de avela"], allergens: [...L, "soja", "castanhas"], industrializado: true },
+  { id: "soro-de-leite", names: ["soro de leite", "whey", "whey protein"], allergens: L, mayContain: ["soja"] },
+  { id: "chocolate", names: ["chocolate", "chocolate ao leite", "chocolate meio amargo", "chocolate amargo", "chocolate branco", "gotas de chocolate", "chocolate em barra", "granulado", "achocolatado", "chocolate em po", "nutella", "creme de avela"], allergens: [...L, "soja"], mayContain: ["castanhas", "amendoim", "gluten"] },
 
   // Ovos
   { id: "ovo", names: ["ovo", "gema", "clara", "claras em neve", "ovo caipira", "ovo de codorna"], allergens: ["ovo"] },
-  { id: "maionese", names: ["maionese"], allergens: ["ovo", "mostarda"], industrializado: true },
+  { id: "maionese", names: ["maionese"], allergens: ["ovo"], mayContain: ["mostarda"] },
   { id: "suspiro", names: ["suspiro", "merengue"], allergens: ["ovo"] },
 
   // Trigo e glúten
   { id: "farinha-de-trigo", names: ["farinha", "farinha de trigo", "farinha de trigo integral", "trigo", "farinha de trigo com fermento", "semolina", "trigo para quibe", "trigo sarraceno", "bulgur", "triguilho", "gérmen de trigo", "farelo de trigo", "seitan"], allergens: ["gluten"] },
   { id: "aveia", names: ["aveia", "aveia em flocos", "farelo de aveia", "farinha de aveia", "leite de aveia"], allergens: ["gluten"] },
   { id: "cevada-centeio", names: ["cevada", "centeio", "malte", "farinha de centeio", "cerveja"], allergens: ["gluten"] },
-  { id: "pao", names: ["pao", "pao frances", "pao de forma", "pao integral", "pao sirio", "pao italiano", "baguete", "bisnaguinha", "torrada", "croutons", "brioche", "pao de hamburguer", "pao de hot dog"], allergens: ["gluten"], industrializado: true },
+  { id: "pao", names: ["pao", "pao frances", "pao de forma", "pao integral", "pao sirio", "pao italiano", "baguete", "bisnaguinha", "torrada", "croutons", "brioche", "pao de hamburguer", "pao de hot dog"], allergens: ["gluten"], mayContain: [...L, "ovo", "soja", "gergelim"] },
   { id: "pao-de-queijo", names: ["pao de queijo", "massa de pao de queijo"], allergens: [...L, "ovo"] },
   { id: "pao-de-lo", names: ["pao de lo"], allergens: ["gluten", "ovo", ...L] },
   { id: "molho-branco", names: ["molho branco", "molho bechamel", "bechamel"], allergens: ["gluten", ...L] },
-  { id: "farinha-de-rosca", names: ["farinha de rosca", "farinha panko", "panko"], allergens: ["gluten"], industrializado: true },
-  { id: "massa", names: ["massa", "macarrao", "espaguete", "talharim", "fettuccine", "penne", "fusilli", "parafuso", "lasanha", "massa de lasanha", "nhoque", "gnocchi", "capeletti", "ravioli", "miojo", "macarrao instantaneo", "cuscuz marroquino", "cuscuz de trigo", "orzo", "padre nosso", "ave maria", "conchinha", "massa fresca", "lamen", "udon"], allergens: ["gluten", "ovo"], industrializado: true },
-  { id: "massa-pronta", names: ["massa folhada", "massa de pastel", "massa de pizza", "massa podre", "massa filo", "tortilha", "tortilla", "wrap", "rap10", "massa de wonton"], allergens: ["gluten", "ovo", ...L], industrializado: true },
-  { id: "biscoito", names: ["biscoito", "bolacha", "biscoito maisena", "biscoito de maizena", "cream cracker", "biscoito champagne", "wafer", "cookie"], allergens: ["gluten", ...L, "ovo", "soja"], industrializado: true },
-  { id: "granola", names: ["granola"], allergens: ["gluten", "castanhas", "amendoim"], industrializado: true },
-  { id: "fermento-quimico", names: ["fermento quimico", "fermento em po", "fermento"], allergens: [], industrializado: true },
+  { id: "farinha-de-rosca", names: ["farinha de rosca", "farinha panko", "panko"], allergens: ["gluten"], mayContain: [...L, "ovo", "soja", "gergelim"] },
+  { id: "massa", names: ["massa", "macarrao", "espaguete", "talharim", "fettuccine", "penne", "fusilli", "parafuso", "lasanha", "massa de lasanha", "nhoque", "gnocchi", "miojo", "macarrao instantaneo", "cuscuz marroquino", "cuscuz de trigo", "orzo", "padre nosso", "ave maria", "conchinha", "lamen", "udon"], allergens: ["gluten"], mayContain: ["ovo", "soja"] },
+  { id: "massa-fresca", names: ["massa fresca", "capeletti", "ravioli", "tortellini", "massa de pastel fresca"], allergens: ["gluten", "ovo"], mayContain: [...L] },
+  { id: "massa-pronta", names: ["massa folhada", "massa de pastel", "massa de pizza", "massa podre", "massa filo", "tortilha", "tortilla", "wrap", "rap10", "massa de wonton"], allergens: ["gluten"], mayContain: ["ovo", ...L, "soja"] },
+  { id: "biscoito", names: ["biscoito", "bolacha", "biscoito maisena", "biscoito de maizena", "cream cracker", "biscoito champagne", "wafer", "cookie"], allergens: ["gluten"], mayContain: [...L, "ovo", "soja", "castanhas", "amendoim"] },
+  { id: "granola", names: ["granola"], allergens: ["gluten"], mayContain: ["castanhas", "amendoim", "gergelim", "soja", ...L] },
+  { id: "fermento-quimico", names: ["fermento quimico", "fermento em po", "fermento"], allergens: [], mayContain: ["gluten"] },
   { id: "fermento-biologico", names: ["fermento biologico", "fermento biologico seco", "fermento fresco"], allergens: [] },
 
   // Soja
   { id: "soja", names: ["soja", "grao de soja", "proteina de soja", "proteina texturizada de soja", "pts", "carne de soja", "edamame", "leite de soja", "farinha de soja", "lecitina de soja"], allergens: ["soja"] },
   { id: "tofu", names: ["tofu"], allergens: ["soja"] },
-  { id: "shoyu", names: ["shoyu", "molho shoyu", "molho de soja", "tare", "molho teriyaki", "teriyaki"], allergens: ["soja", "gluten"], industrializado: true },
-  { id: "misso", names: ["misso", "missô", "miso"], allergens: ["soja"], industrializado: true },
+  { id: "shoyu", names: ["shoyu", "molho shoyu", "molho de soja", "tare", "molho teriyaki", "teriyaki"], allergens: ["soja", "gluten"], mayContain: [] },
+  { id: "misso", names: ["misso", "missô", "miso"], allergens: ["soja"], mayContain: ["gluten"] },
   { id: "oleo-de-soja", names: ["oleo de soja"], allergens: ["soja"] },
 
   // Amendoim
@@ -70,11 +75,11 @@ export const DICTIONARY: DictionaryEntry[] = [
 
   // Castanhas e nozes
   { id: "castanhas", names: ["castanha", "castanhas", "mix de castanhas", "castanha de caju", "castanha do para", "castanha do brasil", "castanha portuguesa", "noz", "nozes", "noz peca", "nozes peca", "pecan", "amendoa", "amendoas", "amendoa laminada", "farinha de amendoa", "farinha de amendoas", "farinha de castanha", "farinha de castanhas", "leite de amendoas", "leite de amendoa", "leite de castanha", "leite de castanhas", "avela", "avelas", "pistache", "macadamia", "pinoli", "pinole", "praline", "marzipan", "queijo de castanha"], allergens: ["castanhas"] },
-  { id: "pesto", names: ["pesto", "molho pesto"], allergens: ["castanhas", ...L], industrializado: true },
+  { id: "pesto", names: ["pesto", "molho pesto"], allergens: ["castanhas", ...L], mayContain: [] },
 
   // Peixes
   { id: "peixe", names: ["peixe", "file de peixe", "tilapia", "salmao", "atum", "atum em lata", "sardinha", "sardinha em lata", "bacalhau", "merluza", "pescada", "anchova", "aliche", "anchovas", "truta", "robalo", "dourado", "pintado", "tambaqui", "pirarucu", "linguado", "cacao", "badejo", "namorado", "caldo de peixe", "molho de peixe", "fish sauce", "nam pla", "bonito", "hondashi", "katsuobushi"], allergens: ["peixe"] },
-  { id: "molho-ingles", names: ["molho ingles", "worcestershire"], allergens: ["peixe", "gluten"], industrializado: true },
+  { id: "molho-ingles", names: ["molho ingles", "worcestershire"], allergens: ["peixe"], mayContain: ["gluten"] },
 
   // Crustáceos
   { id: "crustaceos", names: ["camarao", "camaroes", "camarao seco", "camarao rosa", "lagosta", "lagostim", "caranguejo", "siri", "carne de siri", "kani", "kani kama", "kanikama"], allergens: ["crustaceos"] },
@@ -85,21 +90,21 @@ export const DICTIONARY: DictionaryEntry[] = [
 
   // Mostarda
   { id: "mostarda", names: ["mostarda", "mostarda dijon", "mostarda amarela", "mostarda em grao", "semente de mostarda", "mostarda em po", "molho de mostarda", "mostarda e mel", "folha de mostarda", "mostarda folha", "folhas de mostarda"], allergens: ["mostarda"] },
-  { id: "curry", names: ["curry", "curry em po", "garam masala"], allergens: ["mostarda"], industrializado: true },
+  { id: "curry", names: ["curry", "curry em po", "garam masala"], allergens: [], mayContain: ["mostarda", "gluten"] },
 
   // Molhos e prontos (variam por marca)
-  { id: "molho-de-tomate", names: ["molho de tomate", "molho de tomate pronto", "passata", "polpa de tomate", "extrato de tomate", "massa de tomate", "tomate pelado", "tomate pelado em lata"], allergens: [], industrializado: true },
-  { id: "ketchup", names: ["ketchup", "catchup"], allergens: ["mostarda"], industrializado: true },
-  { id: "barbecue", names: ["molho barbecue", "barbecue"], allergens: ["mostarda", "soja", "gluten"], industrializado: true },
-  { id: "caldo-pronto", names: ["caldo", "caldo em cubo", "caldo em po", "caldo de galinha", "caldo de carne", "caldo de legumes", "tablete de caldo", "sazon", "tempero pronto", "caldo knorr"], allergens: ["gluten", "soja", ...L], industrializado: true },
-  { id: "molho-pimenta", names: ["molho de pimenta", "sriracha", "tabasco", "pimenta biquinho em conserva"], allergens: [], industrializado: true },
-  { id: "creme-de-cebola", names: ["creme de cebola", "sopa de cebola em po"], allergens: [...L, "gluten"], industrializado: true },
-  { id: "gelatina", names: ["gelatina", "gelatina em po", "gelatina incolor"], allergens: [], industrializado: true },
-  { id: "embutidos", names: ["linguica", "linguica calabresa", "calabresa", "linguica toscana", "bacon", "presunto", "salsicha", "salame", "mortadela", "peito de peru", "blanquet de peru", "copa", "lombo defumado", "paio", "pepperoni", "hamburguer"], allergens: ["soja", ...L], industrializado: true },
-  { id: "farofa-pronta", names: ["farofa pronta", "farofa temperada"], allergens: ["gluten", ...L], industrializado: true },
-  { id: "lemon-pepper", names: ["lemon pepper", "chimichurri", "tempero baiano", "ervas finas"], allergens: [], industrializado: true },
-  { id: "wasabi", names: ["wasabi"], allergens: ["mostarda"], industrializado: true },
-  { id: "gordura-vegetal", names: ["gordura vegetal", "gordura vegetal hidrogenada"], allergens: ["soja"], industrializado: true },
+  { id: "molho-de-tomate", names: ["molho de tomate", "molho de tomate pronto", "passata", "polpa de tomate", "extrato de tomate", "massa de tomate", "tomate pelado", "tomate pelado em lata"], allergens: [], mayContain: ["gluten", "soja"] },
+  { id: "ketchup", names: ["ketchup", "catchup"], allergens: [], mayContain: ["mostarda", "gluten"] },
+  { id: "barbecue", names: ["molho barbecue", "barbecue"], allergens: [], mayContain: ["mostarda", "soja", "gluten"] },
+  { id: "caldo-pronto", names: ["caldo", "caldo em cubo", "caldo em po", "caldo de galinha", "caldo de carne", "caldo de legumes", "tablete de caldo", "sazon", "tempero pronto", "caldo knorr"], allergens: [], mayContain: ["gluten", "soja", ...L] },
+  { id: "molho-pimenta", names: ["molho de pimenta", "sriracha", "tabasco", "pimenta biquinho em conserva"], allergens: [], mayContain: [] },
+  { id: "creme-de-cebola", names: ["creme de cebola", "sopa de cebola em po"], allergens: L, mayContain: ["gluten", "soja"] },
+  { id: "gelatina", names: ["gelatina", "gelatina em po", "gelatina incolor"], allergens: [], mayContain: [] },
+  { id: "embutidos", names: ["linguica", "linguica calabresa", "calabresa", "linguica toscana", "bacon", "presunto", "salsicha", "salame", "mortadela", "peito de peru", "blanquet de peru", "copa", "lombo defumado", "paio", "pepperoni", "hamburguer"], allergens: [], mayContain: ["soja", ...L, "gluten", "mostarda"] },
+  { id: "farofa-pronta", names: ["farofa pronta", "farofa temperada"], allergens: [], mayContain: ["gluten", "soja", ...L] },
+  { id: "lemon-pepper", names: ["lemon pepper", "chimichurri", "tempero baiano", "ervas finas"], allergens: [], mayContain: ["gluten", "soja", "mostarda"] },
+  { id: "wasabi", names: ["wasabi"], allergens: [], mayContain: ["mostarda", "soja"] },
+  { id: "gordura-vegetal", names: ["gordura vegetal", "gordura vegetal hidrogenada"], allergens: [], mayContain: ["soja"] },
 
   // Sem alergênico da lista: coco, bebidas vegetais sem castanha e falsos amigos
   { id: "coco", names: ["coco", "coco ralado", "coco seco", "coco fresco", "leite de coco", "creme de coco", "agua de coco", "oleo de coco", "farinha de coco", "acucar de coco"], allergens: [] },
