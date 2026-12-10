@@ -2,16 +2,15 @@
 
 import { z } from "zod";
 import { getUser } from "@/lib/supabase/server";
-import { runSpike } from "@/lib/spikes/instagram";
+import { tryLink, type LinkResult } from "@/lib/spikes/instagram";
 
-const input = z
-  .string()
-  .transform((s) => s.split(/\s+/).map((l) => l.trim()).filter(Boolean))
-  .pipe(z.array(z.url()).min(1).max(30));
-
-export async function runInstagramSpike(_prev: unknown, formData: FormData) {
+// Um link por chamada: cada uma leva no máximo ~8 s, longe do limite de
+// duração da função na Vercel. O cliente chama em sequência e soma o resultado.
+export async function checkInstagramLink(
+  link: string,
+): Promise<{ result: LinkResult } | { error: string }> {
   if (!(await getUser())) return { error: "Faça login para rodar o teste." };
-  const parsed = input.safeParse(formData.get("links"));
-  if (!parsed.success) return { error: "Cole de 1 a 30 links, um por linha." };
-  return { report: await runSpike(parsed.data) };
+  const parsed = z.url().safeParse(link.trim());
+  if (!parsed.success) return { error: "Link inválido." };
+  return { result: await tryLink(parsed.data) };
 }

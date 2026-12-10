@@ -51,7 +51,7 @@ async function get(url: string, ua: string) {
     const res = await fetch(url, {
       headers: { "user-agent": ua, "accept-language": "pt-BR,pt;q=0.9" },
       redirect: "follow",
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(8_000),
       cache: "no-store",
     });
     const html = await res.text();
@@ -116,19 +116,4 @@ export async function tryLink(input: string): Promise<LinkResult> {
   const best = good.sort((a, b) => (b.caption?.length ?? 0) - (a.caption?.length ?? 0))[0] ?? null;
 
   return { input, shortcode, attempts, ok: best !== null, best };
-}
-
-export async function runSpike(links: string[]) {
-  const results: LinkResult[] = [];
-  // Em sequência e com pausa, para não parecer ataque e não ser bloqueado no meio.
-  for (const link of links) {
-    results.push(await tryLink(link));
-    await new Promise((r) => setTimeout(r, 800));
-  }
-  const ok = results.filter((r) => r.ok).length;
-  const byMethod = (["og-browser", "og-crawler", "embed"] as Method[]).map((m) => ({
-    method: m,
-    ok: results.filter((r) => r.attempts.some((a) => a.method === m && !a.note)).length,
-  }));
-  return { total: results.length, ok, rate: results.length ? ok / results.length : 0, byMethod, results };
 }
