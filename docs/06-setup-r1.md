@@ -1,6 +1,6 @@
 # Minha Cozinha | Setup do R1 e testes de risco
 
-**Status:** em andamento · atualizado em 10 de dezembro de 2026
+**Status:** ✅ concluído · 10 de dezembro de 2026
 **Base:** [05 · Arquitetura do R1 (ADR 001)](05-arquitetura-r1.md), seção 7
 
 Este guia é o passo a passo das contas e dos três testes de risco. Nenhuma chave vai para o repositório: elas ficam só no Supabase, no Google Cloud e nas variáveis da Vercel.
@@ -74,10 +74,15 @@ Não dá para testar sem esperar 7 dias parada, e a regra é [documentada](https
 |---|---|---|---|
 | 1. Login na PWA do iPhone | 09/12 | **Passou.** iPhone com iOS 18.7. (a) Logou no Safari e instalou: o app já veio logado (o iOS copia a sessão na instalação) e continuou logado depois de fechar e reabrir. (b) Reteste: Sair e Entrar com Google de dentro do app instalado; o login concluiu e o app voltou com "Logada: sim" e "app instalado: sim". | Google segue como login do R01. Plano B (código por e-mail) não é necessário. |
 | 2. Legenda do Instagram | 10/12 | **Passou: 20 de 20 (100%).** Rodado no servidor da Vercel. `og:description` leu todas as 20 (com UA de navegador e de crawler, 150 a 600 ms). O `embed` leu só as 3 primeiras e depois passou a redirecionar para login. Legendas de 117 a 2.143 caracteres, sem sinal de corte (nas 3 em que o embed funcionou, o tamanho bate). | A leitura pelo link continua como caminho principal, também no iOS. Colar a legenda ou mandar print continua como plano B. Ver ressalvas abaixo. |
-| 3. Keep-alive do Supabase | | | |
+| 3. Keep-alive do Supabase | 10/12 | **Passou.** Migrado de Cron Jobs (legado) para Vercel Schedules (PR 3), com grant para `service_role` na `heartbeat`. A primeira execução falhou com `Invalid API key` porque a `SUPABASE_SECRET_KEY` estava errada na Vercel. Depois de corrigir a chave e fazer redeploy, a rota devolveu 200 às 23:23 (horário de Brasília). | Schedule diário às 12:00 UTC mantém o projeto ativo. |
 
 ### Ressalvas do teste 2
 - **Amostra pequena e de uma vez só.** O embed começou a pedir login depois de 3 acessos, o que indica limite por IP. O `og:description` pode sofrer o mesmo com mais volume, e os IPs da Vercel mudam. Por isso: uma requisição por importação, cache por código do post e registro da taxa de falha para acompanhar.
 - **Legenda não é receita completa.** Algumas legendas trazem só a chamada ("Virou minha sobremesa favorita!") ou mandam ver a receita nos comentários. A importação tem que detectar quando faltam ingredientes ou o modo de preparo e cair na revisão manual ou no print, como o R03 já prevê.
 - **Uso de dados públicos do Instagram.** Ler os metadados públicos de um post que a própria pessoa escolheu salvar é baixo risco no volume de um teste, mas não é uma API oficial e pode parar de funcionar sem aviso. Por isso o plano B fica no produto, não só no documento.
+
+## Lições do setup
+- Variável de ambiente errada na Vercel só aparece em tempo de execução: depois de mudar uma, sempre faça redeploy e teste a rota.
+- As variáveis estão só em **Production**, por isso o deploy de preview dos PRs falha. Não bloqueia; para ter preview, marque também **Preview** e inclua o domínio de preview nas Redirect URLs do Supabase.
+- O código dos testes (`src/app/diagnostico/` e `src/lib/spikes/`) é descartável e sai quando a importação real do Instagram existir.
 

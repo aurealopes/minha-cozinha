@@ -21,7 +21,7 @@ Um agente de planejamento de refeições que consulta o plano, o livro de receit
 | 03 | [PRD do MVP](docs/03-prd.md) | 🟡 v0.6 em validação (R1/R2) |
 | 04 | [Modelagem da solução](docs/04-modelagem-da-solucao.md) | 🟡 v0.6 em validação (fluxo do R1) |
 | 05 | [Arquitetura do R1 (ADR 001)](docs/05-arquitetura-r1.md) | ✅ aprovada |
-| 06 | [Setup do R1 e testes de risco](docs/06-setup-r1.md) | 🟡 em andamento |
+| 06 | [Setup do R1 e testes de risco](docs/06-setup-r1.md) | ✅ concluído |
 
 ## Rodando localmente
 
