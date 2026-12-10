@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { ExtractError, extractRecipe, type ExtractInput } from "./extract";
@@ -204,7 +205,7 @@ export async function extractAction(_prev: ExtractState, formData: FormData): Pr
 export type SaveResult = { ok: false; message: string };
 
 /** Passo 2: só roda no clique em "Salvar no livro" (regra 5). Revalida tudo no servidor. */
-export async function saveRecipeAction(input: SaveInput): Promise<SaveResult> {
+export async function saveRecipeAction(input: SaveInput): Promise<SaveResult | void> {
   const user = await getUser();
   if (!user) redirect("/login?next=/importar");
 
@@ -236,5 +237,6 @@ export async function saveRecipeAction(input: SaveInput): Promise<SaveResult> {
     console.error("[import] salvar", error?.code, error?.message);
     return { ok: false, message: "Não deu para salvar. Tente de novo." };
   }
+  revalidatePath("/livro");
   redirect(`/receitas/${id}?salva=1`);
 }

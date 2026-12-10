@@ -2,9 +2,9 @@
 
 import { useActionState, useState } from "react";
 import type { Restrictions } from "@/lib/allergy/check";
-import { extractAction, type ExtractState } from "@/lib/import/actions";
+import { extractAction, saveRecipeAction, type ExtractState } from "@/lib/import/actions";
+import { RecipeForm } from "@/components/recipe/recipe-form";
 import { ui } from "@/components/ui";
-import { ReviewForm } from "./review-form";
 
 type Mode = "link" | "texto" | "print";
 
@@ -44,11 +44,17 @@ export function ImportFlow({
   const showDraft = state.status === "draft" && restarted !== attempt;
   if (showDraft) {
     return (
-      <ReviewForm
-        draft={state.draft}
-        restrictions={restrictions}
-        onRestart={() => setRestarted(attempt)}
-      />
+      <div className="flex flex-col gap-6">
+        <p className={ui.lead}>Confira o que foi lido e corrija o que precisar antes de salvar.</p>
+        <RecipeForm
+          draft={state.draft}
+          restrictions={restrictions}
+          onSubmit={saveRecipeAction}
+          submitLabel="Salvar no livro"
+          secondary={{ label: "Descartar e importar outra", onClick: () => setRestarted(attempt) }}
+          onRestart={() => setRestarted(attempt)}
+        />
+      </div>
     );
   }
 

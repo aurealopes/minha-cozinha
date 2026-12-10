@@ -104,9 +104,22 @@ describe("checkIngredient", () => {
     expect(checkIngredient({ name: "xyzzy" }, none).recognized).toBe(false);
   });
 
-  it("industrializado vira 'confira o rótulo' para quem tem alergia", () => {
-    expect(checkIngredient({ name: "molho de tomate" }, r(["ovo"])).status).toBe("rotulo");
+  it("'confira o rótulo' só para quem tem um alergênico que o produto pode ter", () => {
+    const f = checkIngredient({ name: "fermento em pó" }, r(["gluten"]));
+    expect(f.status).toBe("rotulo");
+    expect(f.labelAllergens).toEqual(["gluten"]);
+    expect(checkIngredient({ name: "fermento em pó" }, r(["ovo"])).status).toBe("ok");
+    expect(checkIngredient({ name: "requeijão" }, r(["gluten"])).status).toBe("ok");
     expect(checkIngredient({ name: "molho de tomate" }, none).status).toBe("ok");
+  });
+
+  it("alergia digitada vê o aviso em todo industrializado", () => {
+    expect(checkIngredient({ name: "molho de tomate" }, r([], ["kiwi"])).status).toBe("rotulo");
+  });
+
+  it("massa fresca tem ovo de fato; massa seca só pode ter", () => {
+    expect(checkIngredient({ name: "capeletti" }, r(["ovo"])).status).toBe("alergeno");
+    expect(checkIngredient({ name: "espaguete" }, r(["ovo"])).status).toBe("rotulo");
   });
 
   it("alergia digitada casa pelo nome, inclusive no plural", () => {
@@ -143,6 +156,18 @@ describe("checkRecipe", () => {
     expect(c.safeForSuggestion).toBe(false);
     expect(c.showWarning).toBe(true);
     expect(c.allergens).toEqual(["ovo"]);
+  });
+
+  it("rótulo avisa em amarelo, mas não bloqueia a sugestão", () => {
+    const c = checkRecipe([{ name: "farinha de arroz" }, { name: "fermento em pó" }], r(["gluten"]));
+    expect(c.safeForSuggestion).toBe(true);
+    expect(c.severity).toBe("rotulo");
+    expect(c.labelChecks).toEqual([{ rawText: "fermento em pó", allergens: ["gluten"] }]);
+  });
+
+  it("alérgeno vence o rótulo", () => {
+    const c = checkRecipe([{ name: "ovo" }, { name: "fermento em pó" }], r(["ovo", "gluten"]));
+    expect(c.severity).toBe("bloqueio");
   });
 
   it("pessoa sem alergia: ingrediente desconhecido não bloqueia", () => {

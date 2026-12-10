@@ -14,7 +14,10 @@ export default async function Home() {
       <p className={ui.lead}>
         Olá{user?.email ? `, ${user.email}` : ""}. O app ainda está em montagem.
       </p>
-      <Link href="/importar" className={ui.primary}>
+      <Link href="/livro" className={ui.primary}>
+        Meu livro
+      </Link>
+      <Link href="/importar" className={ui.secondary}>
         Importar receita
       </Link>
       <nav className="flex flex-col gap-2 text-sm underline">
