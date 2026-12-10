@@ -60,9 +60,13 @@ Pronto: abra o domínio no computador e entre com Google para conferir.
 O teste roda no servidor da Vercel de propósito: é o IP de produção que o Instagram vai bloquear ou não.
 
 ### Teste 3: pausa do Supabase
-Não dá para testar sem esperar 7 dias parada, e a regra é [documentada](https://supabase.com/docs/guides/platform/free-project-pausing). Por isso a mitigação já vai pronta: a Vercel chama `/api/cron/keepalive` uma vez por dia (`vercel.json`), e a rota grava na tabela `heartbeat`.
+Não dá para testar sem esperar 7 dias parada, e a regra é [documentada](https://supabase.com/docs/guides/platform/free-project-pausing). Por isso a mitigação já vai pronta: um **Schedule** da Vercel chama `/api/cron/keepalive` uma vez por dia (`vercel.json`), e a rota grava na tabela `heartbeat`. (Os Cron Jobs da Vercel viraram legado; Schedules têm botão de rodar e histórico.)
 
-**Conferir uma vez:** na Vercel, **Settings > Cron Jobs > Run**. Depois, no Supabase, **Table Editor > heartbeat** deve ter uma linha com a hora atual.
+**Conferir uma vez:**
+1. No Supabase, **SQL Editor**: rode `supabase/migrations/0002_heartbeat_grants.sql`.
+2. Na Vercel, **Schedules > supabase-keepalive > Run Schedule**.
+3. No Supabase, **Table Editor > heartbeat** deve ter uma linha com a hora atual.
+4. Se não aparecer: na Vercel, **Logs**, filtre por `keepalive` e veja a linha `[keepalive] ...`, que diz em qual etapa falhou (variável, autorização ou banco).
 
 ## Resultados
 

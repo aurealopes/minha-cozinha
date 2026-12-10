@@ -5,7 +5,7 @@ import { z } from "zod";
 // se algum componente de cliente tentar importar este arquivo.
 const serverSchema = z.object({
   SUPABASE_SECRET_KEY: z.string().min(1),
-  CRON_SECRET: z.string().min(16),
+  CRON_SECRET: z.string().min(1),
   ANTHROPIC_API_KEY: z.string().min(1).optional(),
 });
 

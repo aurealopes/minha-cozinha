@@ -1,4 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "crons": [{ "path": "/api/cron/keepalive", "schedule": "0 12 * * *" }]
+  "schedules": {
+    "supabase-keepalive": {
+      "schedule": "0 12 * * *",
+      "path": "/api/cron/keepalive",
+      "requestMethod": "GET"
+    }
+  }
 }
