@@ -1,6 +1,6 @@
 # Minha Cozinha | Setup do R1 e testes de risco
 
-**Status:** em andamento · 9 de dezembro de 2026
+**Status:** em andamento · atualizado em 10 de dezembro de 2026
 **Base:** [05 · Arquitetura do R1 (ADR 001)](05-arquitetura-r1.md), seção 7
 
 Este guia é o passo a passo das contas e dos três testes de risco. Nenhuma chave vai para o repositório: elas ficam só no Supabase, no Google Cloud e nas variáveis da Vercel.
@@ -47,6 +47,8 @@ Pronto: abra o domínio no computador e entre com Google para conferir.
 5. Mande um print do Diagnóstico nos dois momentos e conte o que aconteceu no meio (se abriu o Safari, se voltou para o app, se pediu login de novo).
 
 **Passa se:** loga sem sair do app (ou sai e volta sozinho) e continua logada depois de reabrir.
+**Reteste 1b (o caso que falta):** dentro do app aberto pelo ícone, toque em **Sair** e depois em **Entrar com Google**, sem passar pelo Safari. Anote se o Google abre dentro do app ou no Safari, se volta sozinho para o app e se o Diagnóstico mostra "Logada: sim" e "app instalado: sim". Esse é o caminho de quem instala antes de logar ou quando a sessão expira.
+
 **Se falhar:** plano B é login por código de 6 dígitos no e-mail, que não sai do app. Muda o R01, então depende da sua aprovação.
 
 ### Teste 2: legenda do Instagram
@@ -66,6 +68,6 @@ Não dá para testar sem esperar 7 dias parada, e a regra é [documentada](https
 
 | Teste | Data | Resultado | Decisão |
 |---|---|---|---|
-| 1. Login na PWA do iPhone | | | |
+| 1. Login na PWA do iPhone | 09/12 | **Parcial.** iPhone com iOS 18.7. Logou no Safari e depois instalou: o app aberto pelo ícone já veio logado, com o mesmo token (22:20:58), e continuou logado depois de fechar e reabrir. O iOS copiou a sessão do Safari na instalação. **Não testado:** login iniciado de dentro do app instalado. | Reteste 1b abaixo |
 | 2. Legenda do Instagram | | | |
 | 3. Keep-alive do Supabase | | | |
