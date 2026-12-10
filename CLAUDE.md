@@ -12,7 +12,7 @@ Leia também o `AGENTS.md` (gerado pelo Next.js): a versão do Next aqui é mais
 1. **Segredo nunca no repositório nem no navegador.** Segredos vêm de `src/lib/env.server.ts` (que importa `server-only`). Só variáveis `NEXT_PUBLIC_*` vão para o cliente, e nenhuma delas é segredo.
 2. **A chave da Anthropic só é usada em route handlers ou server actions.** Toda saída da IA passa por um schema Zod antes de tocar o banco.
 3. **Alergia é regra em código, nunca decisão do modelo.** Dicionário próprio de ingredientes; ingrediente desconhecido bloqueia a sugestão. A mesma função filtra antes do agente e valida depois.
-4. **Toda tabela com dado de pessoa tem RLS ligado** com política por `auth.uid()`. O cliente admin (`src/lib/supabase/admin.ts`) ignora RLS e é só para tarefas de sistema (cron).
+4. **Toda tabela com dado de pessoa tem RLS ligado** com política por `auth.uid()`. O cliente admin (`src/lib/supabase/admin.ts`) ignora RLS e é só para tarefas de sistema (cron, cache de legendas do Instagram).
 5. **Nada entra na despensa ou no livro sem confirmação da pessoa.**
 6. Mudanças no banco vão como migration nova em `supabase/migrations/` (nunca editar uma migration já aplicada).
 
@@ -20,8 +20,11 @@ Leia também o `AGENTS.md` (gerado pelo Next.js): a versão do Next aqui é mais
 - `src/lib/allergy/`: lista de alergias, dicionário e `checkRecipe` (a função única de checagem de alergia), com testes.
 - `src/proxy.ts`: renova a sessão do Supabase e manda para `/login` quem não está logado (no Next 16, middleware se chama proxy).
 - `src/lib/supabase/`: clientes do navegador, do servidor, do proxy e admin.
-- `src/app/diagnostico/`: telas dos testes de risco do setup (login na PWA e Instagram). Descartáveis.
-- `src/lib/spikes/`: código de experimento. Não reaproveitar em produção sem revisar.
+- `src/lib/import/`: importação de receita (link de site com JSON-LD, legenda do Instagram com cache, texto colado, print) e extração com Haiku 5.5. A IA nunca marca alergênico.
+- `src/lib/recipes/`: leitura das receitas da pessoa.
+
+## Créditos de IA
+- Toda chamada à IA em nome da pessoa confere `credits_left()` antes e chama `consume_credit(acao)` depois que a IA respondeu (migration 0004). Valores por ação ficam na função SQL.
 
 ## Comandos
 - `npm run dev`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.

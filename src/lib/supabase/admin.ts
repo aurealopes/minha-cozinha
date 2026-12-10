@@ -4,7 +4,8 @@ import { publicEnv } from "@/lib/env";
 import { serverEnv } from "@/lib/env.server";
 
 // Cliente com a chave secreta: IGNORA o RLS. Use só em tarefas de sistema
-// (cron, manutenção), nunca para ler ou gravar dados em nome da pessoa.
+// (cron, manutenção, cache de dado público como as legendas do Instagram),
+// nunca para ler ou gravar dados em nome da pessoa.
 export function createAdminClient() {
   return createClient(
     publicEnv.NEXT_PUBLIC_SUPABASE_URL,

@@ -29,6 +29,13 @@ Este guia é o passo a passo das contas e dos três testes de risco. Nenhuma cha
    - **Authorized redirect URIs:** `https://SEU-PROJETO.supabase.co/auth/v1/callback` (a URL exata aparece no Supabase, no passo seguinte)
 4. Copie o **Client ID** e o **Client secret**.
 
+### 1.5 Anthropic (chave da API, a partir do PR de importação)
+1. Em [platform.claude.com](https://platform.claude.com), entre ou crie a conta e, em **Billing**, coloque créditos (US$ 5 a 10 bastam para o teste).
+2. Em **Limits** (ou **Spend limits**), defina um teto mensal (sugestão: US$ 20). É a trava global do R09.
+3. Em **API Keys > Create Key**, crie `minha-cozinha-vercel` e copie a chave (ela só aparece uma vez).
+4. Na Vercel: **Settings > Environment Variables > Add**, nome `ANTHROPIC_API_KEY`, ambiente **Production**, marcada como **Sensitive**. Não é `NEXT_PUBLIC_`.
+5. **Deployments**, no último deploy de produção: **⋯ > Redeploy**. Sem redeploy a variável não vale.
+
 ### 1.4 Ligar o Google no Supabase
 1. **Authentication > Sign In / Providers > Google:** ative e cole o Client ID e o Client secret.
 2. **Authentication > URL Configuration:**
@@ -84,5 +91,5 @@ Não dá para testar sem esperar 7 dias parada, e a regra é [documentada](https
 ## Lições do setup
 - Variável de ambiente errada na Vercel só aparece em tempo de execução: depois de mudar uma, sempre faça redeploy e teste a rota.
 - As variáveis estão só em **Production**, por isso o deploy de preview dos PRs falha. Não bloqueia; para ter preview, marque também **Preview** e inclua o domínio de preview nas Redirect URLs do Supabase.
-- O código dos testes (`src/app/diagnostico/` e `src/lib/spikes/`) é descartável e sai quando a importação real do Instagram existir.
+- O código dos testes (`src/app/diagnostico/` e `src/lib/spikes/`) saiu no PR de importação; a leitura do Instagram agora vive em `src/lib/import/`.
 

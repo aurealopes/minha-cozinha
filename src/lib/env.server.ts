@@ -16,3 +16,10 @@ export function serverEnv() {
     ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
   });
 }
+
+/** Chave da Anthropic. Erro claro se faltar na Vercel (lembre do redeploy depois de cadastrar). */
+export function anthropicApiKey(): string {
+  const key = serverEnv().ANTHROPIC_API_KEY;
+  if (!key) throw new Error("ANTHROPIC_API_KEY não está configurada no servidor.");
+  return key;
+}
