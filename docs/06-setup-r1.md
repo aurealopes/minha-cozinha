@@ -68,6 +68,6 @@ Não dá para testar sem esperar 7 dias parada, e a regra é [documentada](https
 
 | Teste | Data | Resultado | Decisão |
 |---|---|---|---|
-| 1. Login na PWA do iPhone | 09/12 | **Parcial.** iPhone com iOS 18.7. Logou no Safari e depois instalou: o app aberto pelo ícone já veio logado, com o mesmo token (22:20:58), e continuou logado depois de fechar e reabrir. O iOS copiou a sessão do Safari na instalação. **Não testado:** login iniciado de dentro do app instalado. | Reteste 1b abaixo |
+| 1. Login na PWA do iPhone | 09/12 | **Passou.** iPhone com iOS 18.7. (a) Logou no Safari e instalou: o app já veio logado (o iOS copia a sessão na instalação) e continuou logado depois de fechar e reabrir. (b) Reteste: Sair e Entrar com Google de dentro do app instalado; o login concluiu e o app voltou com "Logada: sim" e "app instalado: sim". | Google segue como login do R01. Plano B (código por e-mail) não é necessário. |
 | 2. Legenda do Instagram | | | |
 | 3. Keep-alive do Supabase | | | |
