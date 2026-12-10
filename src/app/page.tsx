@@ -14,10 +14,11 @@ export default async function Home() {
       <p className={ui.lead}>
         Olá{user?.email ? `, ${user.email}` : ""}. O app ainda está em montagem.
       </p>
+      <Link href="/importar" className={ui.primary}>
+        Importar receita
+      </Link>
       <nav className="flex flex-col gap-2 text-sm underline">
         <Link href="/perfil/restricoes">Minhas restrições</Link>
-        <Link href="/diagnostico">Diagnóstico de login e PWA</Link>
-        <Link href="/diagnostico/instagram">Teste de leitura do Instagram</Link>
       </nav>
       <form action="/auth/signout" method="post">
         <button className="text-sm text-zinc-500 underline">Sair</button>
