@@ -15,9 +15,10 @@ Devolva a lista de ingredientes mencionados ou visíveis, cada um com a ação:
 - "acabou": acabou, terminou, está faltando ou precisa comprar.
 Regras:
 - Nome genérico, em português, no singular, sem marca, peso ou embalagem: "LEITE INT ITALAC 1L" vira "leite"; "2kg de peito de frango Sadia" vira "peito de frango".
-- Cupom fiscal usa abreviações: interprete as óbvias ("QJ MUSS" = mussarela, "PAO FRANC" = pão francês). Se não der para saber o que é, deixe de fora.
-- Ignore o que não é comida nem ingrediente (detergente, papel, sacola, preços, totais, CPF, nome da loja).
-- Não repita itens. Não invente: na dúvida, deixe de fora.`;
+- Cupom fiscal abrevia muito. Expanda as abreviações usando as palavras vizinhas. Comuns: MAC/MACARR = macarrão, ARR = arroz, FEIJ = feijão, QJ = queijo, MUSS = mussarela, PRES = presunto, LT/LEITE INT/DESN = leite, CR LEITE = creme de leite, COND = leite condensado, MANT = manteiga, MARG = margarina, REQ = requeijão, IOG = iogurte, FGO/FRANGO = frango, PT/PTO = peito, CX = caixa, PCT = pacote, OL = óleo, AZ = azeite, ACUC = açúcar, CAF = café, EXT/MOL TOM = extrato/molho de tomate, BAT = batata, CEB = cebola, TOM = tomate, BISC = biscoito, PAO FRANC = pão francês, FAR = farinha, AVEI = aveia, OVOS BCO/VERM = ovo.
+- Abreviação composta descreve um produto só: "MAC ARROZ FEIJ" é "macarrão de arroz e feijão", não três itens.
+- Na dúvida entre adivinhar e deixar de fora, adivinhe o mais provável: a pessoa confere e corrige a lista antes de salvar. Só deixe de fora o que for ilegível.
+- Não repita itens. Não invente item que não está no texto ou na imagem.`;
 
 export type ReadInput =
   | { kind: "texto"; text: string }
