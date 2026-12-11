@@ -16,7 +16,12 @@ export function LoginButton({ next }: { next: string }) {
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
-      options: { redirectTo: redirectTo.toString() },
+      options: {
+        redirectTo: redirectTo.toString(),
+        // Sempre mostra o seletor de contas do Google, em vez de entrar
+        // direto na última conta usada no aparelho.
+        queryParams: { prompt: "select_account" },
+      },
     });
     if (error) {
       setError(error.message);
