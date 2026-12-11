@@ -26,6 +26,7 @@ Leia também o `AGENTS.md` (gerado pelo Next.js): a versão do Next aqui é mais
 - `src/lib/pantry/`: despensa. Texto (0 crédito) e foto de itens/compra/cupom (1 crédito) lidos pelo Haiku 5.5 viram uma **proposta**; só grava no "Confirmar". Foto não é guardada. `match.ts` casa despensa ↔ ingrediente por regra (mesmo grupo do dicionário + nome contido; grupos largos como "folhas" não confundem alface com espinafre). Sal, açúcar, água, óleo/azeite e pimenta-do-reino contam como básicos.
 - `src/lib/filters/`: filtros do catálogo e do livro (refeição, tempo, proteína, dieta, "usa o que tenho"), por regra, com o estado na URL.
 - `src/lib/diet/`: vegetariana e vegana por regra, a partir do dicionário. É preferência: tira da sugestão, sem aviso vermelho.
+- `src/lib/agent/`: "O que cozinho hoje?" (`/hoje`). Regra monta candidatos (alergia via `checkRecipe`, dieta, não gosto, tempo, refeição, despensa) → Sonnet 5.5 escolhe até 3 e explica → `validate` reaplica a regra e descarta id fora da lista. "Usa/falta" vêm da regra. Sem crédito ou com erro, cai na sugestão por regra (`fallback`). Log em `suggestion_events` (migration 0008).
 
 ## Créditos de IA
 - Toda chamada à IA em nome da pessoa confere `credits_left()` antes e chama `consume_credit(acao)` depois que a IA respondeu (migration 0004). Valores por ação ficam na função SQL.

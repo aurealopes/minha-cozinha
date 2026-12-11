@@ -12,9 +12,12 @@ export default async function Home() {
     <main className={ui.page}>
       <h1 className={ui.h1}>Minha Cozinha</h1>
       <p className={ui.lead}>
-        Olá{user?.email ? `, ${user.email}` : ""}. O app ainda está em montagem.
+        Olá{user?.email ? `, ${user.email}` : ""}.
       </p>
-      <Link href="/livro" className={ui.primary}>
+      <Link href="/hoje" className={ui.primary}>
+        O que cozinho hoje?
+      </Link>
+      <Link href="/livro" className={ui.secondary}>
         Meu livro
       </Link>
       <Link href="/despensa" className={ui.secondary}>
