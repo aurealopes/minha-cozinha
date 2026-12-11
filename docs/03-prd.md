@@ -155,6 +155,16 @@ Arquitetura aprovada em [05 · Arquitetura do R1](05-arquitetura-r1.md): PWA em 
 | 4 | Teste do R1 com 3 a 5 pessoas | R1 | Módulo de fechamento |
 | 5 | Perfil, meta, plano de 7 dias, lista de compras e assinatura | R2 | Módulo de fechamento |
 
+## Backlog de evolução (depois do R1)
+
+Ideias do case original (2021) registradas em 11/12/2026. Ainda não estão priorizadas e não entram na demo de 16/12.
+
+| Ideia | O que seria | Observação |
+|---|---|---|
+| Tempo por utensílio | Tempo de cozimento da receita em panela de pressão, airfryer, forno ou fogão. | Conversa com a premissa dos 40 min: a panela de pressão e a airfryer abrem receitas que hoje passam do tempo. O agente pode considerar os utensílios que a pessoa tem. |
+| Substituição de ingredientes | Sugere troca quando falta um ingrediente ou quando há restrição (ex.: ovo por linhaça hidratada). | A troca precisa passar pela `checkRecipe` antes de aparecer, para nunca sugerir outro alérgeno. Ajuda quem tem alergia e reduz o "falta comprar". |
+| Conversor de medidas | Converte xícara, colher, g e ml, e ajusta as porções. | Pode ser determinístico, sem IA. As quantidades já são guardadas separadas (`quantity` e `unit`). |
+
 ## Decisões abertas
 
 - O catálogo base vem de uma base aberta ou é escrito do zero com IA? Quem revisa tempo e alergênicos?
