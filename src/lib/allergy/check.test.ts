@@ -175,3 +175,17 @@ describe("checkRecipe", () => {
     expect(c.safeForSuggestion).toBe(true);
   });
 });
+
+describe("whey (decisão de 11/12)", () => {
+  const whey = [{ name: "whey protein" }];
+  const r = (allergens: Restrictions["allergens"]): Restrictions => ({ allergens, otherAllergies: [] });
+
+  it("alergia a leite bloqueia", () => {
+    expect(checkRecipe(whey, r(["leite"])).severity).toBe("bloqueio");
+  });
+
+  it("lactose e glúten pedem conferir o rótulo, sem bloquear", () => {
+    expect(checkRecipe(whey, r(["lactose"])).severity).toBe("rotulo");
+    expect(checkRecipe(whey, r(["gluten"])).severity).toBe("rotulo");
+  });
+});

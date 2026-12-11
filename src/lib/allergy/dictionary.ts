@@ -38,7 +38,8 @@ export const DICTIONARY: DictionaryEntry[] = [
   { id: "queijo", names: ["queijo", "queijo ralado", "queijo minas", "queijo prato", "queijo coalho", "queijo branco", "queijo canastra", "queijo cottage", "cottage", "mussarela", "muçarela", "mozarela", "mozzarella", "parmesao", "parmesão", "provolone", "gorgonzola", "brie", "camembert", "gouda", "emmental", "gruyere", "pecorino", "grana padano", "burrata", "mascarpone", "ricota", "catupiry", "requeijao", "cream cheese", "queijo cremoso"], allergens: L },
   { id: "queijo-sem-lactose", names: ["queijo sem lactose", "mussarela sem lactose"], allergens: ["leite"] },
   { id: "iogurte", names: ["iogurte", "iogurte natural", "iogurte grego", "coalhada", "kefir", "leitelho", "buttermilk"], allergens: L },
-  { id: "soro-de-leite", names: ["soro de leite", "whey", "whey protein"], allergens: L, mayContain: ["soja"] },
+  // Whey é proteína do leite (bloqueia alergia a leite); há versões sem lactose e sem glúten (decisão de 11/12).
+  { id: "soro-de-leite", names: ["soro de leite", "whey", "whey protein"], allergens: ["leite"], mayContain: ["lactose", "gluten", "soja"] },
   { id: "chocolate", names: ["chocolate", "chocolate ao leite", "chocolate meio amargo", "chocolate amargo", "chocolate branco", "gotas de chocolate", "chocolate em barra", "granulado", "achocolatado", "chocolate em po", "nutella", "creme de avela"], allergens: [...L, "soja"], mayContain: ["castanhas", "amendoim", "gluten"] },
 
   // Ovos

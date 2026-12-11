@@ -1,23 +1,21 @@
 import Link from "next/link";
-import { checkRecipe } from "@/lib/allergy/check";
-import { listRecipes } from "@/lib/recipes";
+import { applyFilters, parseFilters, type FilteredRow } from "@/lib/filters";
+import { listRecipes, type Recipe } from "@/lib/recipes";
 import { requireRestrictions } from "@/lib/restrictions";
 import { RecipeBadge } from "@/components/recipe/allergy-ui";
+import { DietBadge } from "@/components/catalog/diet-badge";
+import { FilterPanel } from "@/components/filters/filter-panel";
 import { ui } from "@/components/ui";
 
 export default async function LivroPage({ searchParams }: PageProps<"/livro">) {
   const sp = await searchParams;
+  // Livro: sem filtro de refeição (receita importada não tem essa informação).
+  const f = { ...parseFilters(sp), refeicao: null };
   const r = await requireRestrictions();
   const recipes = await listRecipes();
-  const restrictions = { allergens: r.allergens, otherAllergies: r.otherAllergies };
-  const q = typeof sp.q === "string" ? sp.q.trim().toLowerCase() : "";
-  const shown = q
-    ? recipes.filter(
-        (rec) =>
-          rec.title.toLowerCase().includes(q) ||
-          rec.ingredients.some((i) => i.rawText.toLowerCase().includes(q)),
-      )
-    : recipes;
+  // No livro as receitas da pessoa nunca somem: as com alergênico vão para o fim, com aviso.
+  const { ok, blocked } = applyFilters(recipes, f, { allergens: r.allergens, otherAllergies: r.otherAllergies });
+  const shown = [...ok, ...blocked];
 
   return (
     <main className={ui.page}>
@@ -57,33 +55,29 @@ export default async function LivroPage({ searchParams }: PageProps<"/livro">) {
         </div>
       ) : (
         <>
-          <form className="flex gap-2" role="search">
-            <input
-              name="q"
-              defaultValue={q}
-              placeholder="Buscar por nome ou ingrediente"
-              className={ui.input}
-              aria-label="Buscar receitas"
-            />
-            <button className={`${ui.secondary} px-4`}>Buscar</button>
-          </form>
-          {q && (
-            <p className={ui.small}>
-              {shown.length} {shown.length === 1 ? "receita" : "receitas"} para &quot;{q}&quot; ·{" "}
-              <Link href="/livro" className="underline">
-                limpar
-              </Link>
-            </p>
-          )}
+          <FilterPanel base="/livro" f={f} showMeal={false} placeholder="Buscar por nome ou ingrediente" />
+          <p className={ui.small} role="status">
+            {shown.length} de {recipes.length} {recipes.length === 1 ? "receita" : "receitas"}
+            {shown.length === 0 && (
+              <>
+                {" · "}
+                <Link href="/livro" className="underline">
+                  limpar
+                </Link>
+              </>
+            )}
+          </p>
           <ul className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
-            {shown.map((rec) => {
-              const check = checkRecipe(rec.ingredients, restrictions);
+            {shown.map(({ item: rec, check, diet }: FilteredRow<Recipe>) => {
               return (
                 <li key={rec.id}>
                   <Link href={`/receitas/${rec.id}`} className="flex flex-col gap-1 py-3">
                     <span className="flex items-start justify-between gap-3">
                       <span className="font-medium">{rec.title}</span>
-                      <RecipeBadge check={check} />
+                      <span className="flex flex-wrap justify-end gap-1">
+                        <RecipeBadge check={check} />
+                        <DietBadge diet={diet} />
+                      </span>
                     </span>
                     <span className={ui.small}>
                       {[rec.totalMinutes && `${rec.totalMinutes} min`, rec.sourceName]
