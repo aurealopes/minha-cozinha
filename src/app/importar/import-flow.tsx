@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import type { Restrictions } from "@/lib/allergy/check";
 import { extractAction, saveRecipeAction, type ExtractState } from "@/lib/import/actions";
 import { RecipeForm } from "@/components/recipe/recipe-form";
+import { compressImage } from "@/lib/compress-image";
 import { ui } from "@/components/ui";
 
 type Mode = "link" | "texto" | "print";
@@ -13,18 +14,6 @@ const TABS: { mode: Mode; label: string }[] = [
   { mode: "texto", label: "Colar texto" },
   { mode: "print", label: "Print do post" },
 ];
-
-/** Reduz o print no celular antes de enviar: menos dados e dentro do limite do servidor. */
-async function compressImage(file: File): Promise<File> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/jpeg", 0.85));
-  return blob ? new File([blob], "print.jpg", { type: "image/jpeg" }) : file;
-}
 
 export function ImportFlow({
   restrictions,
@@ -66,7 +55,7 @@ export function ImportFlow({
       const file = formData.get("imagem");
       if (file instanceof File && file.size > 0) {
         try {
-          formData.set("imagem", await compressImage(file));
+          formData.set("imagem", await compressImage(file, "print.jpg"));
         } catch {
           // Navegador sem suporte: manda o original e o servidor confere o tamanho.
         }

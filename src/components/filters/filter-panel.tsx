@@ -9,6 +9,7 @@ import {
   filterHref,
   type Filters,
 } from "@/lib/filters";
+import type { Coverage } from "@/lib/pantry/match";
 import { ui } from "@/components/ui";
 
 const chip = (on: boolean) =>
@@ -78,8 +79,17 @@ export function FilterPanel({
         {f.proteina && <input type="hidden" name="proteina" value={f.proteina} />}
         {f.dieta && <input type="hidden" name="dieta" value={f.dieta} />}
         {f.todas && <input type="hidden" name="todas" value="1" />}
+        {f.tenho && <input type="hidden" name="tenho" value="1" />}
         <button className={`${ui.secondary} px-4`}>Buscar</button>
       </form>
+
+      <Link
+        href={filterHref(base, f, { tenho: !f.tenho })}
+        className={`${chip(f.tenho)} self-start`}
+        aria-current={f.tenho || undefined}
+      >
+        {f.tenho ? "✓ " : ""}Usa o que tenho
+      </Link>
 
       <details open={n > 0} className="rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800">
         <summary className="cursor-pointer font-medium">
@@ -129,5 +139,22 @@ export function BlockedToggle({ base, f, hidden }: { base: string; f: Filters; h
         Mostrar mesmo assim
       </Link>
     </p>
+  );
+}
+
+/** "Você tem 3 de 5 · falta: x, y", mostrado com o filtro "Usa o que tenho". */
+export function CoverageLine({ coverage }: { coverage: Coverage | null }) {
+  if (!coverage) return null;
+  const total = coverage.have.length + coverage.missing.length;
+  if (total === 0) return <span className="text-sm text-green-700 dark:text-green-400">Só básicos</span>;
+  return (
+    <span className="text-sm">
+      <span className={coverage.missing.length === 0 ? "text-green-700 dark:text-green-400" : ""}>
+        Você tem {coverage.have.length} de {total}
+      </span>
+      {coverage.missing.length > 0 && (
+        <span className="text-zinc-500 dark:text-zinc-400"> · falta: {coverage.missing.join(", ")}</span>
+      )}
+    </span>
   );
 }

@@ -61,3 +61,14 @@ describe("filtros", () => {
     expect(on.blockedShown.map(slug)).toContain("frango-xadrez");
   });
 });
+
+describe("usa o que tenho", () => {
+  it("ordena pelo que a pessoa tem e mostra o que falta", async () => {
+    const { pantryKey } = await import("@/lib/pantry/match");
+    const pantry = ["ovo", "tomate", "cebolinha", "manteiga"].map(pantryKey);
+    const r = applyFilters(CATALOG, parseFilters({ tenho: "1" }), none, pantry).ok;
+    expect(r[0].item.slug).toBe("ovos-mexidos-com-tomate");
+    expect(r[0].coverage?.missing).toEqual([]);
+    expect(applyFilters(CATALOG, parseFilters({}), none, pantry).ok[0].coverage).toBeNull();
+  });
+});

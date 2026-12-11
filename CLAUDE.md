@@ -23,6 +23,8 @@ Leia também o `AGENTS.md` (gerado pelo Next.js): a versão do Next aqui é mais
 - `src/lib/import/`: importação de receita (link de site com JSON-LD, legenda do Instagram com cache, texto colado, print) e extração com Haiku 5.5. A IA nunca marca alergênico.
 - `src/lib/recipes/`: leitura das receitas da pessoa.
 - `src/lib/catalog/`: catálogo base (40 receitas de até 40 min, em código). Alergênico não é marcado à mão: sai do dicionário. O teste falha se um ingrediente não estiver no dicionário ou se a receita passar de 40 min. Salvar no livro copia a receita com `origin = 'catalogo'` e `catalog_slug`.
+- `src/lib/pantry/`: despensa. Texto (0 crédito) e foto de itens/compra/cupom (1 crédito) lidos pelo Haiku 5.5 viram uma **proposta**; só grava no "Confirmar". Foto não é guardada. `match.ts` casa despensa ↔ ingrediente por regra (mesmo grupo do dicionário + nome contido; grupos largos como "folhas" não confundem alface com espinafre). Sal, açúcar, água, óleo/azeite e pimenta-do-reino contam como básicos.
+- `src/lib/filters/`: filtros do catálogo e do livro (refeição, tempo, proteína, dieta, "usa o que tenho"), por regra, com o estado na URL.
 - `src/lib/diet/`: vegetariana e vegana por regra, a partir do dicionário. É preferência: tira da sugestão, sem aviso vermelho.
 
 ## Créditos de IA

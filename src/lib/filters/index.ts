@@ -2,6 +2,7 @@ import { checkRecipe, matchDictionary, type RecipeCheck, type Restrictions } fro
 import { normalize } from "@/lib/allergy/normalize";
 import { MEALS, type Meal } from "@/lib/catalog/types";
 import { dietConflicts, recipeDiet, type Diet } from "@/lib/diet";
+import { coverage, type Coverage, type PantryKey } from "@/lib/pantry/match";
 
 // Filtros do catálogo e do livro. Tudo por regra, a partir do dicionário: nada de IA.
 // O estado mora na URL (?refeicao=almoco&tempo=30...), para funcionar sem JavaScript
@@ -47,6 +48,8 @@ export type Filters = {
   dieta: Diet | null;
   /** Mostrar também as receitas com alergênicos da pessoa (ficam separadas, com aviso). */
   todas: boolean;
+  /** Ordenar pelo que a pessoa tem na despensa. */
+  tenho: boolean;
 };
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -64,6 +67,7 @@ export function parseFilters(sp: SearchParams): Filters {
     proteina: one(sp, "proteina", PROTEINS),
     dieta: one(sp, "dieta", DIETS),
     todas: sp.todas === "1",
+    tenho: sp.tenho === "1",
   };
 }
 
@@ -82,6 +86,7 @@ export function filterHref(base: string, f: Filters, change: Partial<Filters>) {
   if (n.proteina) p.set("proteina", n.proteina);
   if (n.dieta) p.set("dieta", n.dieta);
   if (n.todas) p.set("todas", "1");
+  if (n.tenho) p.set("tenho", "1");
   const s = p.toString();
   return s ? `${base}?${s}` : base;
 }
@@ -115,13 +120,19 @@ function matchesTime(minutes: number | null, t: TimeFilter | null) {
   return t === "mais40" ? minutes > 40 : minutes <= Number(t);
 }
 
-export type FilteredRow<T> = { item: T; check: RecipeCheck; diet: Diet | null };
+export type FilteredRow<T> = { item: T; check: RecipeCheck; diet: Diet | null; coverage: Coverage | null };
 
 /**
  * Aplica os filtros. Devolve as receitas que a pessoa pode comer e, separadas,
  * as que têm alergênico dela (só preenchidas quando `todas` está ligado ou ela não tem alergia).
  */
-export function applyFilters<T extends Filterable>(items: T[], f: Filters, restrictions: Restrictions) {
+export function applyFilters<T extends Filterable>(
+  items: T[],
+  f: Filters,
+  restrictions: Restrictions,
+  /** Itens "tenho" da despensa. Só usados com o filtro "Usa o que tenho". */
+  pantry: PantryKey[] = [],
+) {
   const nq = normalize(f.q);
   const rows: FilteredRow<T>[] = items
     .filter(
@@ -134,7 +145,19 @@ export function applyFilters<T extends Filterable>(items: T[], f: Filters, restr
         (!f.proteina || recipeProteins(r).includes(f.proteina)) &&
         (!f.dieta || dietConflicts(r.ingredients, f.dieta).length === 0),
     )
-    .map((item) => ({ item, check: checkRecipe(item.ingredients, restrictions), diet: recipeDiet(item.ingredients) }));
+    .map((item) => ({
+      item,
+      check: checkRecipe(item.ingredients, restrictions),
+      diet: recipeDiet(item.ingredients),
+      coverage: f.tenho ? coverage(item.ingredients, pantry) : null,
+    }));
+  // "Usa o que tenho": quem usa mais da despensa (e falta menos) vem primeiro.
+  if (f.tenho) {
+    rows.sort(
+      (a, b) =>
+        b.coverage!.ratio - a.coverage!.ratio || a.coverage!.missing.length - b.coverage!.missing.length,
+    );
+  }
 
   const ok = rows.filter((x) => x.check.severity !== "bloqueio");
   const blocked = rows.filter((x) => x.check.severity === "bloqueio");
