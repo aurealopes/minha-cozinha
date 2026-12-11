@@ -2,8 +2,12 @@ import { z } from "zod";
 
 // Formatos compartilhados entre o servidor e a tela de revisão.
 
+/** Origens que a importação aceita. */
 export const ORIGINS = ["site", "instagram", "texto", "print"] as const;
 export type Origin = (typeof ORIGINS)[number];
+/** Origens de uma receita do livro: as da importação mais o catálogo base. */
+export const RECIPE_ORIGINS = [...ORIGINS, "catalogo"] as const;
+export type RecipeOrigin = (typeof RECIPE_ORIGINS)[number];
 
 /** O que a IA devolve. Validado por Zod antes de qualquer uso (regra 2 do CLAUDE.md). */
 export const extractionSchema = z.object({
@@ -39,7 +43,7 @@ export type DraftIngredient = {
 
 /** Rascunho mostrado na revisão. Nada disso está salvo ainda. */
 export type Draft = {
-  origin: Origin;
+  origin: RecipeOrigin;
   sourceUrl: string | null;
   sourceName: string | null;
   title: string;
@@ -52,7 +56,8 @@ export type Draft = {
 
 /** O que a tela de revisão manda para salvar. O servidor revalida tudo. */
 export const saveSchema = z.object({
-  origin: z.enum(ORIGINS),
+  // Na edição a receita pode ser do catálogo; a importação recusa "catalogo" (actions.ts).
+  origin: z.enum(RECIPE_ORIGINS),
   sourceUrl: z.url().max(2000).nullable(),
   sourceName: z.string().trim().max(200).nullable(),
   title: z.string().trim().min(1, "Dê um nome para a receita.").max(200),

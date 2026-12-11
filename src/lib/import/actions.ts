@@ -214,6 +214,7 @@ export async function saveRecipeAction(input: SaveInput): Promise<SaveResult | v
     return { ok: false, message: parsed.error.issues[0]?.message ?? "Confira os campos." };
   }
   const r = parsed.data;
+  if (r.origin === "catalogo") return { ok: false, message: "Origem inválida." };
 
   const supabase = await createClient();
   const { data: id, error } = await supabase.rpc("save_recipe", {

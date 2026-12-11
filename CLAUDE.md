@@ -22,6 +22,8 @@ Leia também o `AGENTS.md` (gerado pelo Next.js): a versão do Next aqui é mais
 - `src/lib/supabase/`: clientes do navegador, do servidor, do proxy e admin.
 - `src/lib/import/`: importação de receita (link de site com JSON-LD, legenda do Instagram com cache, texto colado, print) e extração com Haiku 5.5. A IA nunca marca alergênico.
 - `src/lib/recipes/`: leitura das receitas da pessoa.
+- `src/lib/catalog/`: catálogo base (40 receitas de até 40 min, em código). Alergênico não é marcado à mão: sai do dicionário. O teste falha se um ingrediente não estiver no dicionário ou se a receita passar de 40 min. Salvar no livro copia a receita com `origin = 'catalogo'` e `catalog_slug`.
+- `src/lib/diet/`: vegetariana e vegana por regra, a partir do dicionário. É preferência: tira da sugestão, sem aviso vermelho.
 
 ## Créditos de IA
 - Toda chamada à IA em nome da pessoa confere `credits_left()` antes e chama `consume_credit(acao)` depois que a IA respondeu (migration 0004). Valores por ação ficam na função SQL.
