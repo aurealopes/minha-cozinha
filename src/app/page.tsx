@@ -31,6 +31,9 @@ export default async function Home() {
       </Link>
       <nav className="flex flex-col gap-2 text-sm underline">
         <Link href="/perfil/restricoes">Minhas restrições</Link>
+        <Link href="/perfil/excluir-conta" className="text-zinc-500">
+          Excluir minha conta
+        </Link>
       </nav>
       <form action="/auth/signout" method="post">
         <button className="text-sm text-zinc-500 underline">Sair</button>
