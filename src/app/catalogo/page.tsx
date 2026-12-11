@@ -2,24 +2,28 @@ import Link from "next/link";
 import { CATALOG, MEAL_LABEL, type CatalogRecipe } from "@/lib/catalog";
 import { applyFilters, parseFilters, type FilteredRow } from "@/lib/filters";
 import { savedCatalogSlugs } from "@/lib/recipes";
+import { pantryKeys } from "@/lib/pantry";
 import { requireRestrictions } from "@/lib/restrictions";
 import { RecipeBadge } from "@/components/recipe/allergy-ui";
 import { DietBadge } from "@/components/catalog/diet-badge";
-import { BlockedToggle, FilterPanel } from "@/components/filters/filter-panel";
+import { BlockedToggle, CoverageLine, FilterPanel } from "@/components/filters/filter-panel";
 import { ui } from "@/components/ui";
 
 export default async function CatalogoPage({ searchParams }: PageProps<"/catalogo">) {
   const f = parseFilters(await searchParams);
   const r = await requireRestrictions();
   const saved = await savedCatalogSlugs();
-  const { ok, hiddenBlocked, blockedShown } = applyFilters(CATALOG, f, {
-    allergens: r.allergens,
-    otherAllergies: r.otherAllergies,
-  });
+  const pantry = f.tenho ? await pantryKeys() : [];
+  const { ok, hiddenBlocked, blockedShown } = applyFilters(
+    CATALOG,
+    f,
+    { allergens: r.allergens, otherAllergies: r.otherAllergies },
+    pantry,
+  );
 
   const list = (items: FilteredRow<CatalogRecipe>[]) => (
     <ul className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
-      {items.map(({ item: rec, check, diet }) => (
+      {items.map(({ item: rec, check, diet, coverage }) => (
         <li key={rec.slug}>
           <Link href={`/catalogo/${rec.slug}`} className="flex flex-col gap-1 py-3">
             <span className="flex items-start justify-between gap-3">
@@ -34,6 +38,7 @@ export default async function CatalogoPage({ searchParams }: PageProps<"/catalog
                 .filter(Boolean)
                 .join(" · ")}
             </span>
+            <CoverageLine coverage={coverage} />
           </Link>
         </li>
       ))}
@@ -56,6 +61,14 @@ export default async function CatalogoPage({ searchParams }: PageProps<"/catalog
 
       <p className={ui.small} role="status">
         {ok.length} {ok.length === 1 ? "receita" : "receitas"}
+        {f.tenho && pantry.length === 0 && (
+          <>
+            {" · "}
+            <Link href="/despensa" className="underline">
+              sua despensa está vazia
+            </Link>
+          </>
+        )}
       </p>
       {ok.length === 0 ? (
         <p className={ui.lead}>

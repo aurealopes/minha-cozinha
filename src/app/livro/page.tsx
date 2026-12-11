@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { applyFilters, parseFilters, type FilteredRow } from "@/lib/filters";
 import { listRecipes, type Recipe } from "@/lib/recipes";
+import { pantryKeys } from "@/lib/pantry";
 import { requireRestrictions } from "@/lib/restrictions";
 import { RecipeBadge } from "@/components/recipe/allergy-ui";
 import { DietBadge } from "@/components/catalog/diet-badge";
-import { FilterPanel } from "@/components/filters/filter-panel";
+import { CoverageLine, FilterPanel } from "@/components/filters/filter-panel";
 import { ui } from "@/components/ui";
 
 export default async function LivroPage({ searchParams }: PageProps<"/livro">) {
@@ -14,7 +15,8 @@ export default async function LivroPage({ searchParams }: PageProps<"/livro">) {
   const r = await requireRestrictions();
   const recipes = await listRecipes();
   // No livro as receitas da pessoa nunca somem: as com alergênico vão para o fim, com aviso.
-  const { ok, blocked } = applyFilters(recipes, f, { allergens: r.allergens, otherAllergies: r.otherAllergies });
+  const pantry = f.tenho ? await pantryKeys() : [];
+  const { ok, blocked } = applyFilters(recipes, f, { allergens: r.allergens, otherAllergies: r.otherAllergies }, pantry);
   const shown = [...ok, ...blocked];
 
   return (
@@ -68,7 +70,7 @@ export default async function LivroPage({ searchParams }: PageProps<"/livro">) {
             )}
           </p>
           <ul className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
-            {shown.map(({ item: rec, check, diet }: FilteredRow<Recipe>) => {
+            {shown.map(({ item: rec, check, diet, coverage }: FilteredRow<Recipe>) => {
               return (
                 <li key={rec.id}>
                   <Link href={`/receitas/${rec.id}`} className="flex flex-col gap-1 py-3">
@@ -84,6 +86,7 @@ export default async function LivroPage({ searchParams }: PageProps<"/livro">) {
                         .filter(Boolean)
                         .join(" · ")}
                     </span>
+                    <CoverageLine coverage={coverage} />
                   </Link>
                 </li>
               );

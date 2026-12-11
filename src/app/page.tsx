@@ -17,6 +17,9 @@ export default async function Home() {
       <Link href="/livro" className={ui.primary}>
         Meu livro
       </Link>
+      <Link href="/despensa" className={ui.secondary}>
+        Despensa
+      </Link>
       <Link href="/catalogo" className={ui.secondary}>
         Catálogo de receitas
       </Link>
