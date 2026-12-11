@@ -12,7 +12,7 @@ Leia também o `AGENTS.md` (gerado pelo Next.js): a versão do Next aqui é mais
 1. **Segredo nunca no repositório nem no navegador.** Segredos vêm de `src/lib/env.server.ts` (que importa `server-only`). Só variáveis `NEXT_PUBLIC_*` vão para o cliente, e nenhuma delas é segredo.
 2. **A chave da Anthropic só é usada em route handlers ou server actions.** Toda saída da IA passa por um schema Zod antes de tocar o banco.
 3. **Alergia é regra em código, nunca decisão do modelo.** Dicionário próprio de ingredientes; alérgeno da pessoa ou ingrediente desconhecido bloqueia a sugestão; industrializado que *pode* ter o alérgeno (`mayContain`) só avisa ("confira o rótulo"). A mesma função (`checkRecipe`) filtra antes do agente e valida depois.
-4. **Toda tabela com dado de pessoa tem RLS ligado** com política por `auth.uid()`. O cliente admin (`src/lib/supabase/admin.ts`) ignora RLS e é só para tarefas de sistema (cron, cache de legendas do Instagram).
+4. **Toda tabela com dado de pessoa tem RLS ligado** com política por `auth.uid()`. O cliente admin (`src/lib/supabase/admin.ts`) ignora RLS e é só para tarefas de sistema (cron, cache de legendas do Instagram) e para excluir a conta da própria pessoa (`src/lib/account`, id vindo do JWT).
 5. **Nada entra na despensa ou no livro sem confirmação da pessoa.**
 6. Mudanças no banco vão como migration nova em `supabase/migrations/` (nunca editar uma migration já aplicada).
 
@@ -26,6 +26,7 @@ Leia também o `AGENTS.md` (gerado pelo Next.js): a versão do Next aqui é mais
 - `src/lib/pantry/`: despensa. Texto (0 crédito) e foto de itens/compra/cupom (1 crédito) lidos pelo Haiku 5.5 viram uma **proposta**; só grava no "Confirmar". Foto não é guardada. `match.ts` casa despensa ↔ ingrediente por regra (mesmo grupo do dicionário + nome contido; grupos largos como "folhas" não confundem alface com espinafre). Sal, açúcar, água, óleo/azeite e pimenta-do-reino contam como básicos.
 - `src/lib/filters/`: filtros do catálogo e do livro (refeição, tempo, proteína, dieta, "usa o que tenho"), por regra, com o estado na URL.
 - `src/lib/diet/`: vegetariana e vegana por regra, a partir do dicionário. É preferência: tira da sugestão, sem aviso vermelho.
+- `src/lib/account/`: excluir conta (LGPD). Apaga o usuário em `auth.users` e o resto sai por cascata; toda tabela nova com dado de pessoa precisa de `on delete cascade`.
 - `src/lib/agent/`: "O que cozinho hoje?" (`/hoje`). Regra monta candidatos (alergia via `checkRecipe`, dieta, não gosto, tempo, refeição, despensa) → Sonnet 5.5 escolhe até 3 e explica → `validate` reaplica a regra e descarta id fora da lista. "Usa/falta" vêm da regra. Sem crédito ou com erro, cai na sugestão por regra (`fallback`). Log em `suggestion_events` (migration 0008).
 
 ## Créditos de IA
