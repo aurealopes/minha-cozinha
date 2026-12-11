@@ -7,7 +7,13 @@ import { IngredientBadge, RecipeWarning } from "@/components/recipe/allergy-ui";
 import { ui } from "@/components/ui";
 import { DeleteRecipe } from "./delete-recipe";
 
-const ORIGIN_LABEL = { site: "Site", instagram: "Instagram", texto: "Texto colado", print: "Print" };
+const ORIGIN_LABEL = {
+  site: "Site",
+  instagram: "Instagram",
+  texto: "Texto colado",
+  print: "Print",
+  catalogo: "Receita do Minha Cozinha",
+};
 
 export default async function ReceitaPage({ params, searchParams }: PageProps<"/receitas/[id]">) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);

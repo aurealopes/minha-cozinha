@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import type { Origin } from "@/lib/import/schema";
+import type { RecipeOrigin } from "@/lib/import/schema";
 
 export type RecipeIngredient = {
   rawText: string;
@@ -12,7 +12,7 @@ export type RecipeIngredient = {
 
 export type Recipe = {
   id: string;
-  origin: Origin;
+  origin: RecipeOrigin;
   sourceUrl: string | null;
   sourceName: string | null;
   title: string;
@@ -20,12 +20,14 @@ export type Recipe = {
   totalMinutes: number | null;
   steps: string[];
   createdAt: string;
+  /** Receita que veio do catálogo base (null para as importadas). */
+  catalogSlug: string | null;
   ingredients: RecipeIngredient[];
 };
 
 type Row = {
   id: string;
-  origin: Origin;
+  origin: RecipeOrigin;
   source_url: string | null;
   source_name: string | null;
   title: string;
@@ -33,13 +35,14 @@ type Row = {
   total_minutes: number | null;
   steps: string[] | null;
   created_at: string;
+  catalog_slug: string | null;
   recipe_ingredients:
     | { raw_text: string; name: string; quantity: number | string | null; unit: string | null; dictionary_id: string | null }[]
     | null;
 };
 
 const SELECT =
-  "id, origin, source_url, source_name, title, servings, total_minutes, steps, created_at, recipe_ingredients(raw_text, name, quantity, unit, dictionary_id, position)";
+  "id, origin, source_url, source_name, title, servings, total_minutes, steps, created_at, catalog_slug, recipe_ingredients(raw_text, name, quantity, unit, dictionary_id, position)";
 
 function toRecipe(data: Row): Recipe {
   return {
@@ -52,6 +55,7 @@ function toRecipe(data: Row): Recipe {
     totalMinutes: data.total_minutes,
     steps: data.steps ?? [],
     createdAt: data.created_at,
+    catalogSlug: data.catalog_slug,
     ingredients: (data.recipe_ingredients ?? []).map((i) => ({
       rawText: i.raw_text,
       name: i.name,
@@ -91,4 +95,16 @@ export async function listRecipes(): Promise<Recipe[]> {
     .limit(500);
   if (error) throw new Error(`Não deu para ler o livro: ${error.message}`);
   return ((data ?? []) as Row[]).map(toRecipe);
+}
+
+/** Slug do catálogo → id da receita no livro, para as que a pessoa já salvou. */
+export async function savedCatalogSlugs(): Promise<Map<string, string>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("recipes")
+    .select("id, catalog_slug")
+    .not("catalog_slug", "is", null)
+    .limit(500);
+  if (error) throw new Error(`Não deu para ler o livro: ${error.message}`);
+  return new Map((data ?? []).map((r) => [r.catalog_slug as string, r.id as string]));
 }

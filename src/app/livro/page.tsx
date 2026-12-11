@@ -26,9 +26,14 @@ export default async function LivroPage({ searchParams }: PageProps<"/livro">) {
       </Link>
       <div className="flex items-center justify-between gap-3">
         <h1 className={ui.h1}>Meu livro</h1>
-        <Link href="/importar" className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background">
-          + Importar
-        </Link>
+        <span className="flex gap-2">
+          <Link href="/catalogo" className="rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium dark:border-zinc-700">
+            Catálogo
+          </Link>
+          <Link href="/importar" className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background">
+            + Importar
+          </Link>
+        </span>
       </div>
 
       {sp.excluida === "1" && (
@@ -40,9 +45,14 @@ export default async function LivroPage({ searchParams }: PageProps<"/livro">) {
       {recipes.length === 0 ? (
         <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-zinc-300 p-6 text-center dark:border-zinc-700">
           <p className={ui.lead}>Seu livro ainda está vazio.</p>
-          <p className={ui.small}>Importe uma receita do Instagram, de um site, de um texto ou de um print.</p>
-          <Link href="/importar" className={ui.primary}>
-            Importar a primeira receita
+          <p className={ui.small}>
+            Comece pelas receitas do catálogo ou importe uma do Instagram, de um site, de um texto ou de um print.
+          </p>
+          <Link href="/catalogo" className={ui.primary}>
+            Ver o catálogo
+          </Link>
+          <Link href="/importar" className={ui.secondary}>
+            Importar receita
           </Link>
         </div>
       ) : (
