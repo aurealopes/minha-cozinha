@@ -20,7 +20,7 @@ Lista fechada: Leite, Lactose, Ovo, Trigo e glúten, Soja, Amendoim, Castanhas e
 | queijo | Leite, Lactose |  | queijo, queijo ralado, queijo minas, queijo prato, queijo coalho, queijo branco, queijo canastra, queijo cottage, cottage, mussarela, muçarela, mozarela, mozzarella, parmesao, parmesão, provolone, gorgonzola, brie, camembert, gouda, emmental, gruyere, pecorino, grana padano, burrata, mascarpone, ricota, catupiry, requeijao, cream cheese, queijo cremoso |
 | queijo-sem-lactose | Leite |  | queijo sem lactose, mussarela sem lactose |
 | iogurte | Leite, Lactose |  | iogurte, iogurte natural, iogurte grego, coalhada, kefir, leitelho, buttermilk |
-| soro-de-leite ⚠️ | Leite, Lactose | Soja | soro de leite, whey, whey protein |
+| soro-de-leite ⚠️ | Leite | Lactose, Trigo e glúten, Soja | soro de leite, whey, whey protein |
 | chocolate ⚠️ | Leite, Lactose, Soja | Castanhas e nozes, Amendoim, Trigo e glúten | chocolate, chocolate ao leite, chocolate meio amargo, chocolate amargo, chocolate branco, gotas de chocolate, chocolate em barra, granulado, achocolatado, chocolate em po, nutella, creme de avela |
 | ovo | Ovo |  | ovo, gema, clara, claras em neve, ovo caipira, ovo de codorna |
 | maionese ⚠️ | Ovo | Mostarda | maionese |
