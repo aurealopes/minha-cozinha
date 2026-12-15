@@ -4,8 +4,11 @@ import { createClient } from "@/lib/supabase/server";
 import { ui } from "@/components/ui";
 import { ImportFlow } from "./import-flow";
 
-export default async function ImportarPage() {
+export default async function ImportarPage({ searchParams }: PageProps<"/importar">) {
   const r = await requireRestrictions();
+  const params = await searchParams;
+  // Vem da busca em sites do "O que cozinho hoje?": o link já chega preenchido.
+  const url = typeof params.url === "string" && /^https?:\/\//.test(params.url) ? params.url.slice(0, 2000) : "";
   const supabase = await createClient();
   const { data: left } = await supabase.rpc("credits_left");
 
@@ -18,6 +21,7 @@ export default async function ImportarPage() {
       <ImportFlow
         restrictions={{ allergens: r.allergens, otherAllergies: r.otherAllergies }}
         creditsLeft={typeof left === "number" ? left : null}
+        initialLink={url}
       />
     </main>
   );

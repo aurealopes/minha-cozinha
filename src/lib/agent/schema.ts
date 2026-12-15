@@ -27,7 +27,7 @@ export type AgentOutput = z.infer<typeof agentOutputSchema>;
 
 export type Suggestion = {
   id: string;
-  origin: "livro" | "catalogo";
+  origin: "livro" | "catalogo" | "site";
   title: string;
   totalMinutes: number | null;
   href: string;

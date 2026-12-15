@@ -8,9 +8,9 @@ import { coverage, type Coverage, type PantryKey } from "@/lib/pantry/match";
 // não cabe, e pontua o resto pela despensa. O modelo só vê o que sobrou daqui.
 
 export type Source = {
-  /** "livro:<uuid>" ou "catalogo:<slug>": o id que o modelo devolve. */
+  /** "livro:<uuid>", "catalogo:<slug>" ou "site:<url>": o id que o modelo devolve. */
   id: string;
-  origin: "livro" | "catalogo";
+  origin: "livro" | "catalogo" | "site";
   title: string;
   totalMinutes: number | null;
   meals?: Meal[];
