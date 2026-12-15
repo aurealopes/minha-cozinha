@@ -30,6 +30,9 @@ Leia também o `AGENTS.md` (gerado pelo Next.js): a versão do Next aqui é mais
 - `src/lib/account/`: excluir conta (LGPD). Apaga o usuário em `auth.users` e o resto sai por cascata; toda tabela nova com dado de pessoa precisa de `on delete cascade`.
 - `src/lib/agent/`: "O que cozinho hoje?" (`/hoje`). Regra monta candidatos (alergia via `checkRecipe`, dieta, não gosto, tempo, refeição, despensa) → Sonnet 5.5 escolhe até 3 e explica → `validate` reaplica a regra e descarta id fora da lista. "Usa/falta" vêm da regra. Sem crédito ou com erro, cai na sugestão por regra (`fallback`). Log em `suggestion_events` (migration 0008).
 
+## Visual
+- Visual v4 (decisão de 15/12/2026): tokens de cor e fonte em `src/app/globals.css`, classes compartilhadas em `src/components/ui.ts`. Use os tokens (`canvas`, `card`, `sage`, `line`, `ink`, `muted`, `primary`, `lime`, `danger`) em vez de cores soltas do Tailwind. Lima marca "tem em casa"; vermelho (`danger`) só para alergia e ações destrutivas. Só tema claro.
+
 ## Créditos de IA
 - Toda chamada à IA em nome da pessoa confere `credits_left()` antes e chama `consume_credit(acao)` depois que a IA respondeu (migration 0004). Valores por ação ficam na função SQL.
 
