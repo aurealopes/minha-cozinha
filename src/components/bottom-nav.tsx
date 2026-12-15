@@ -16,7 +16,7 @@ const TABS: { href: string; label: string; match: string[]; icon: string }[] = [
     match: ["/livro", "/receitas", "/catalogo", "/importar"],
     icon: "M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11",
   },
-  { href: "/perfil/restricoes", label: "Perfil", match: ["/perfil"], icon: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 20a8 8 0 0116 0" },
+  { href: "/perfil", label: "Perfil", match: ["/perfil"], icon: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 20a8 8 0 0116 0" },
 ];
 
 function isActive(path: string, match: string[]) {
