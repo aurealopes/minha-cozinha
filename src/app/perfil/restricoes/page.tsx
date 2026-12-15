@@ -21,7 +21,7 @@ export default async function RestricoesPage({ searchParams }: PageProps<"/perfi
       <h1 className={ui.h1}>Minhas restrições</h1>
 
       {saved && (
-        <p role="status" className="text-sm text-green-700 dark:text-green-400">
+        <p role="status" className="text-sm text-primary">
           {saved === "alergias" ? "Alergias atualizadas." : "Preferências atualizadas."}
         </p>
       )}

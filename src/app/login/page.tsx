@@ -11,11 +11,11 @@ export default async function LoginPage({
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-6">
       <h1 className="text-2xl font-semibold">Minha Cozinha</h1>
-      <p className="text-zinc-600 dark:text-zinc-400">
+      <p className="text-muted">
         Entre para salvar suas receitas, sua despensa e suas restrições.
       </p>
       {deleted && (
-        <p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">
+        <p role="status" className="text-sm text-muted">
           Sua conta e seus dados foram excluídos.
         </p>
       )}

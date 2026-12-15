@@ -22,7 +22,7 @@ export default async function CatalogoPage({ searchParams }: PageProps<"/catalog
   );
 
   const list = (items: FilteredRow<CatalogRecipe>[]) => (
-    <ul className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
+    <ul className="flex flex-col divide-y divide-line">
       {items.map(({ item: rec, check, diet, coverage }) => (
         <li key={rec.slug}>
           <Link href={`/catalogo/${rec.slug}`} className="flex flex-col gap-1 py-3">

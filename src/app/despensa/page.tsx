@@ -10,18 +10,18 @@ function ItemRow({ item }: { item: PantryItem }) {
   const next = item.status === "tenho" ? "acabou" : "tenho";
   return (
     <li className="flex items-center justify-between gap-3 py-2">
-      <span className={item.status === "acabou" ? "text-zinc-500 line-through" : ""}>{item.name}</span>
+      <span className={item.status === "acabou" ? "text-muted line-through" : ""}>{item.name}</span>
       <span className="flex shrink-0 items-center gap-3">
         <form action={toggleItemAction}>
           <input type="hidden" name="id" value={item.id} />
           <input type="hidden" name="status" value={next} />
-          <button className="rounded-full border border-zinc-300 px-3 py-1 text-xs dark:border-zinc-700">
+          <button className="rounded-full border border-line px-3 py-1 text-xs">
             {item.status === "tenho" ? "Acabou" : "Comprei"}
           </button>
         </form>
         <form action={deleteItemAction}>
           <input type="hidden" name="id" value={item.id} />
-          <button className="text-xs text-zinc-500 underline" aria-label={`Apagar ${item.name}`}>
+          <button className="text-xs text-muted underline" aria-label={`Apagar ${item.name}`}>
             Apagar
           </button>
         </form>
@@ -57,7 +57,7 @@ export default async function DespensaPage() {
         {tenho.length === 0 ? (
           <p className={ui.small}>Nada por aqui ainda. Escreva o que comprou ou mande uma foto.</p>
         ) : (
-          <ul className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
+          <ul className="flex flex-col divide-y divide-line">
             {tenho.map((i) => (
               <ItemRow key={i.id} item={i} />
             ))}
@@ -68,7 +68,7 @@ export default async function DespensaPage() {
       {acabou.length > 0 && (
         <section className="flex flex-col gap-1">
           <h2 className="font-medium">Acabou ({acabou.length})</h2>
-          <ul className="flex flex-col divide-y divide-zinc-200 dark:divide-zinc-800">
+          <ul className="flex flex-col divide-y divide-line">
             {acabou.map((i) => (
               <ItemRow key={i.id} item={i} />
             ))}
