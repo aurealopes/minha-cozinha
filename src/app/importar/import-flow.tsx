@@ -86,7 +86,7 @@ export function ImportFlow({
             aria-selected={mode === t.mode}
             onClick={() => setMode(t.mode)}
             className={`rounded-full px-4 py-2 text-sm ${
-              mode === t.mode ? "bg-foreground text-background" : "border border-zinc-300 dark:border-zinc-700"
+              mode === t.mode ? "bg-foreground text-background" : "border border-line"
             }`}
           >
             {t.label}
@@ -151,7 +151,7 @@ export function ImportFlow({
         )}
 
         {state.status === "error" && (
-          <div role="alert" className="flex flex-col gap-2 text-sm text-red-700 dark:text-red-400">
+          <div role="alert" className="flex flex-col gap-2 text-sm text-red-700">
             <p>{state.message}</p>
             {state.offerFallback && mode === "link" && (
               <div className="flex gap-3">

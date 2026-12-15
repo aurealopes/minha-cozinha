@@ -85,7 +85,7 @@ export function RecipeForm({
   return (
     <div className="flex flex-col gap-6">
       {draft.missing.length > 0 && (
-        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
           <p>
             O conteúdo não trouxe {draft.missing.map((m) => MISSING_LABEL[m]).join(", ")}. Complete à mão
             {onRestart && (
@@ -126,7 +126,7 @@ export function RecipeForm({
             ? checkIngredient({ name: item.name || item.rawText, rawText: item.rawText }, restrictions)
             : null;
           return (
-            <div key={index} className="flex flex-col gap-1 rounded-xl border border-zinc-200 p-3 dark:border-zinc-800">
+            <div key={index} className="flex flex-col gap-1 rounded-xl border border-line p-3">
               <div className="flex items-start gap-2">
                 <input
                   aria-label={`Ingrediente ${index + 1}`}
@@ -139,24 +139,24 @@ export function RecipeForm({
                   type="button"
                   aria-label="Remover ingrediente"
                   onClick={() => setIngredients((list) => list.filter((_, i) => i !== index))}
-                  className="text-zinc-400"
+                  className="text-muted"
                 >
                   ✕
                 </button>
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
                 <label className="flex items-center gap-1">
                   item:
                   <input
                     value={item.name}
                     onChange={(e) => update(index, { name: e.target.value })}
-                    className="w-40 border-b border-dashed border-zinc-300 bg-transparent outline-none dark:border-zinc-700"
+                    className="w-40 border-b border-dashed border-line bg-transparent outline-none"
                   />
                 </label>
                 {c && <IngredientBadge check={c} />}
               </div>
               {c?.status === "desconhecido" && (
-                <p className="text-xs text-amber-800 dark:text-amber-300">
+                <p className="text-xs text-amber-800">
                   Tente o nome mais comum do ingrediente no campo &quot;item&quot; (ex.: &quot;páprica&quot;).
                 </p>
               )}

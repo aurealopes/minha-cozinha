@@ -1,18 +1,22 @@
-// Classes compartilhadas enquanto o visual definitivo não chega (etapa 4 do plano).
+// Classes compartilhadas do visual v4 (tokens em src/app/globals.css).
 export const ui = {
   page: "mx-auto flex w-full max-w-md flex-1 flex-col gap-6 p-6",
-  h1: "text-2xl font-semibold",
-  lead: "text-zinc-600 dark:text-zinc-400",
-  small: "text-sm text-zinc-500 dark:text-zinc-400",
+  h1: "text-3xl font-medium tracking-tight",
+  h2: "text-xl font-medium tracking-tight",
+  lead: "text-muted",
+  small: "text-sm text-muted",
+  label: "text-xs font-semibold uppercase tracking-wider text-muted",
   primary:
-    "rounded-full bg-foreground px-6 py-3 text-center font-medium text-background disabled:opacity-60",
+    "rounded-full bg-primary px-6 py-3.5 text-center font-semibold text-lime transition-colors hover:bg-primary-hover disabled:opacity-60",
   secondary:
-    "rounded-full border border-zinc-300 px-6 py-3 text-center font-medium dark:border-zinc-700",
-  link: "text-sm underline",
+    "rounded-full border border-ink/80 px-6 py-3.5 text-center font-semibold text-ink transition-colors hover:bg-sage disabled:opacity-60",
+  link: "text-sm font-medium text-primary underline underline-offset-4",
   input:
-    "w-full rounded-xl border border-zinc-300 bg-transparent px-4 py-3 dark:border-zinc-700",
+    "w-full rounded-xl border border-line bg-white/60 px-4 py-3 placeholder:text-muted focus:border-primary focus:outline-none",
+  card: "rounded-3xl bg-card p-5",
+  tag: "inline-flex items-center rounded-full bg-sage px-3 py-1 text-sm",
+  have: "inline-flex items-center rounded-full bg-lime px-3 py-1 text-sm text-ink",
   chip:
-    "cursor-pointer rounded-full border border-zinc-300 px-4 py-2 text-sm has-[:checked]:border-red-700 has-[:checked]:bg-red-50 has-[:checked]:text-red-900 dark:border-zinc-700 dark:has-[:checked]:bg-red-950 dark:has-[:checked]:text-red-100",
-  alert:
-    "rounded-2xl border border-red-300 bg-red-50 p-4 text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100",
+    "cursor-pointer rounded-full bg-sage px-4 py-2 text-sm has-[:checked]:bg-danger has-[:checked]:text-white",
+  alert: "rounded-2xl bg-danger-soft p-4 text-danger",
 };

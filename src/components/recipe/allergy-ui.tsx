@@ -5,8 +5,8 @@ import type { IngredientCheck, RecipeCheck } from "@/lib/allergy/check";
 
 const lower = (ids: AllergenId[]) => ids.map((a) => ALLERGENS[a].label.toLowerCase()).join(", ");
 
-const RED = "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-100";
-const AMBER = "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100";
+const RED = "bg-red-100 text-red-900";
+const AMBER = "bg-amber-100 text-amber-900";
 
 export function IngredientBadge({ check }: { check: IngredientCheck }) {
   const base = "shrink-0 rounded-full px-2 py-0.5 text-xs font-medium";
@@ -59,7 +59,7 @@ export function RecipeWarning({ check }: { check: RecipeCheck }) {
     return (
       <div
         role="note"
-        className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100"
+        className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900"
       >
         <p className="font-medium">Confira o rótulo antes de usar:</p>
         <LabelList check={check} />
@@ -71,7 +71,7 @@ export function RecipeWarning({ check }: { check: RecipeCheck }) {
   return (
     <div
       role="alert"
-      className="rounded-2xl border border-red-300 bg-red-50 p-4 text-sm text-red-900 dark:border-red-800 dark:bg-red-950 dark:text-red-100"
+      className="rounded-2xl border border-red-300 bg-red-50 p-4 text-sm text-red-900"
     >
       {names.length > 0 ? (
         <p className="font-medium">⚠️ Esta receita tem {names.join(", ")}, que você marcou como alergia.</p>

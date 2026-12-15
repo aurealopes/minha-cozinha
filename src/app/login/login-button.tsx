@@ -34,7 +34,7 @@ export function LoginButton({ next }: { next: string }) {
       <button
         onClick={signIn}
         disabled={loading}
-        className="rounded-full bg-foreground px-6 py-3 font-medium text-background disabled:opacity-60"
+        className="rounded-full bg-primary px-6 py-3.5 font-semibold text-lime disabled:opacity-60"
       >
         {loading ? "Abrindo o Google…" : "Entrar com Google"}
       </button>

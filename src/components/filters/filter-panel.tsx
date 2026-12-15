@@ -14,7 +14,7 @@ import { ui } from "@/components/ui";
 
 const chip = (on: boolean) =>
   `rounded-full border px-3 py-1.5 text-sm ${
-    on ? "border-foreground bg-foreground text-background" : "border-zinc-300 dark:border-zinc-700"
+    on ? "border-foreground bg-foreground text-background" : "border-line"
   }`;
 
 function Group<T extends string>({
@@ -91,7 +91,7 @@ export function FilterPanel({
         {f.tenho ? "✓ " : ""}Usa o que tenho
       </Link>
 
-      <details open={n > 0} className="rounded-2xl border border-zinc-200 p-4 dark:border-zinc-800">
+      <details open={n > 0} className="rounded-2xl border border-line p-4">
         <summary className="cursor-pointer font-medium">
           Filtros{n > 0 ? ` (${n})` : ""}
         </summary>
@@ -146,14 +146,14 @@ export function BlockedToggle({ base, f, hidden }: { base: string; f: Filters; h
 export function CoverageLine({ coverage }: { coverage: Coverage | null }) {
   if (!coverage) return null;
   const total = coverage.have.length + coverage.missing.length;
-  if (total === 0) return <span className="text-sm text-green-700 dark:text-green-400">Só básicos</span>;
+  if (total === 0) return <span className="text-sm text-primary">Só básicos</span>;
   return (
     <span className="text-sm">
-      <span className={coverage.missing.length === 0 ? "text-green-700 dark:text-green-400" : ""}>
+      <span className={coverage.missing.length === 0 ? "text-primary" : ""}>
         Você tem {coverage.have.length} de {total}
       </span>
       {coverage.missing.length > 0 && (
-        <span className="text-zinc-500 dark:text-zinc-400"> · falta: {coverage.missing.join(", ")}</span>
+        <span className="text-muted"> · falta: {coverage.missing.join(", ")}</span>
       )}
     </span>
   );

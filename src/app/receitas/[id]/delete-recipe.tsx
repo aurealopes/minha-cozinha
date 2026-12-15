@@ -18,13 +18,13 @@ export function DeleteRecipe({ id }: { id: string }) {
   const [confirming, setConfirming] = useState(false);
   if (!confirming) {
     return (
-      <button type="button" onClick={() => setConfirming(true)} className="text-sm text-red-700 underline dark:text-red-400">
+      <button type="button" onClick={() => setConfirming(true)} className="text-sm text-red-700 underline">
         Excluir receita
       </button>
     );
   }
   return (
-    <form action={deleteRecipeAction} className="flex flex-col gap-2 rounded-2xl border border-red-300 p-4 dark:border-red-800">
+    <form action={deleteRecipeAction} className="flex flex-col gap-2 rounded-2xl border border-red-300 p-4">
       <p className="text-sm">Excluir esta receita do seu livro? Não dá para desfazer.</p>
       <input type="hidden" name="id" value={id} />
       <ConfirmButton />

@@ -41,7 +41,7 @@ function ConfirmList({
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-zinc-300 p-4 dark:border-zinc-700">
+    <div className="flex flex-col gap-4 rounded-2xl border border-line p-4">
       <p className="font-medium">Confira antes de salvar</p>
       <p className={ui.small}>Desmarque o que estiver errado e corrija os nomes, se precisar.</p>
       <ul className="flex flex-col gap-3">
@@ -57,7 +57,7 @@ function ConfirmList({
             <input
               value={r.name}
               onChange={(e) => set(i, { name: e.target.value })}
-              className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-transparent px-2 py-1.5 dark:border-zinc-700"
+              className="min-w-0 flex-1 rounded-lg border border-line bg-transparent px-2 py-1.5"
               aria-label="Nome do item"
               maxLength={80}
             />
@@ -66,8 +66,8 @@ function ConfirmList({
               onClick={() => set(i, { status: r.status === "tenho" ? "acabou" : "tenho" })}
               className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-medium ${
                 r.status === "tenho"
-                  ? "bg-green-100 text-green-900 dark:bg-green-950 dark:text-green-100"
-                  : "bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200"
+                  ? "bg-lime text-ink"
+                  : "bg-sage text-ink"
               }`}
               aria-label={`Estado de ${r.name}: ${r.status}. Tocar para trocar.`}
             >
@@ -77,7 +77,7 @@ function ConfirmList({
         ))}
       </ul>
       {error && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+        <p role="alert" className="text-sm text-red-700">
           {error}
         </p>
       )}
@@ -175,12 +175,12 @@ export function PantryInput({ creditsLeft }: { creditsLeft: number | null }) {
       </form>
 
       {state.status === "error" && closed !== attempt && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+        <p role="alert" className="text-sm text-red-700">
           {state.message}
         </p>
       )}
       {saved !== null && (
-        <p role="status" className="text-sm text-green-700 dark:text-green-400">
+        <p role="status" className="text-sm text-primary">
           {saved} {saved === 1 ? "item salvo" : "itens salvos"} na despensa.
         </p>
       )}

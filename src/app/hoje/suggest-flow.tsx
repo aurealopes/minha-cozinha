@@ -12,7 +12,7 @@ import { ui } from "@/components/ui";
 
 const chip = (on: boolean) =>
   `rounded-full border px-4 py-2 text-sm ${
-    on ? "border-foreground bg-foreground text-background" : "border-zinc-300 dark:border-zinc-700"
+    on ? "border-foreground bg-foreground text-background" : "border-line"
   }`;
 
 export function SuggestFlow({ creditsLeft, initialMeal }: { creditsLeft: number | null; initialMeal: Meal }) {
@@ -75,12 +75,12 @@ export function SuggestFlow({ creditsLeft, initialMeal }: { creditsLeft: number 
       </p>
 
       {result?.status === "erro" && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
+        <p role="alert" className="text-sm text-red-700">
           {result.message}
         </p>
       )}
       {result?.status === "vazio" && (
-        <div role="status" className="flex flex-col gap-3 rounded-2xl border border-zinc-300 p-4 dark:border-zinc-700">
+        <div role="status" className="flex flex-col gap-3 rounded-2xl border border-line p-4">
           <p className="font-medium">{result.message}</p>
           {sites?.status !== "ok" && (
             <>
@@ -94,7 +94,7 @@ export function SuggestFlow({ creditsLeft, initialMeal }: { creditsLeft: number 
             </>
           )}
           {sites && sites.status !== "ok" && (
-            <p role="alert" className="text-sm text-zinc-700 dark:text-zinc-300">
+            <p role="alert" className="text-sm text-ink">
               {sites.message}
             </p>
           )}
@@ -163,7 +163,7 @@ function originLabel(s: Suggestion) {
 
 function SuggestionCard({ s, children }: { s: Suggestion; children: React.ReactNode }) {
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border border-zinc-300 p-4 dark:border-zinc-700">
+    <li className="flex flex-col gap-3 rounded-2xl border border-line p-4">
       <div className="flex flex-col gap-1">
         <span className="text-lg font-medium">{s.title}</span>
         <span className={ui.small}>
@@ -173,10 +173,10 @@ function SuggestionCard({ s, children }: { s: Suggestion; children: React.ReactN
       <p>{s.reason}</p>
       <div className="flex flex-col gap-1 text-sm">
         {s.have.length > 0 && <span>✓ Usa: {s.have.join(", ")}</span>}
-        {s.missing.length > 0 && <span className="text-zinc-600 dark:text-zinc-400">Falta: {s.missing.join(", ")}</span>}
+        {s.missing.length > 0 && <span className="text-muted">Falta: {s.missing.join(", ")}</span>}
       </div>
       {s.labelChecks.length > 0 && (
-        <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100">
+        <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
           Confira o rótulo:{" "}
           {s.labelChecks
             .map((l) =>

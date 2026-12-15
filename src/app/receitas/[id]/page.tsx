@@ -34,7 +34,7 @@ export default async function ReceitaPage({ params, searchParams }: PageProps<"/
       </Link>
 
       {(sp.salva === "1" || sp.editada === "1") && (
-        <p role="status" className="text-sm text-green-700 dark:text-green-400">
+        <p role="status" className="text-sm text-primary">
           {sp.salva === "1" ? "Receita salva no seu livro." : "Receita atualizada."}
         </p>
       )}
