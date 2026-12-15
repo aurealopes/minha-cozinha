@@ -51,6 +51,7 @@ Teto realista por pessoa num dia de uso intenso: ~US$ 0,25. Teste com 5 pessoas 
 - **Fontes:** lista fechada de sites brasileiros com dados estruturados de receita, via `allowed_domains` da busca: TudoGostoso, Panelinha, Receitas Nestlé, Guia da Cozinha e Cybercook. A lista fica numa configuração, não no código.
 - **Quantidade:** 1 busca por pedido, até 5 resultados lidos, até 3 que passam nos filtros (alergia e tempo) viram opção.
 - **Exibição:** título, tempo, ingredientes, o que falta e o **link para a receita original**. O modo de preparo completo só é extraído se a pessoa escolher salvar no livro.
+- **Consulta (decidido em 15/12):** montada por regra (refeição, tempo, dieta) e com até 2 restrições em texto (ex.: "sem glúten sem lactose"), sem nome, e-mail ou id. Sem isso, quem tem restrição quase nunca acha opção. A segurança continua na `checkRecipe`, não na busca. A política de privacidade deve mencionar isso.
 - **Furo:** sites mudam o HTML e podem bloquear. Se o JSON-LD não vier, a receita não aparece como sugestão (não tentamos adivinhar alergênico em texto solto).
 
 ## 5. Validador de alergias
