@@ -18,7 +18,7 @@ export default async function ExcluirContaPage({
   return (
     <main className={ui.page}>
       <div className="flex items-center gap-3">
-        <BackLink href="/" label="Voltar ao início" />
+        <BackLink href="/perfil" label="Voltar ao perfil" />
         <h1 className={ui.h1}>Excluir minha conta</h1>
       </div>
 

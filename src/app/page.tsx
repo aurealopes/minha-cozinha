@@ -66,8 +66,8 @@ export default async function Home() {
           <h1 className={ui.h1}>Minha Cozinha</h1>
         </div>
         <Link
-          href="/perfil/restricoes"
-          aria-label="Minhas restrições"
+          href="/perfil"
+          aria-label="Perfil"
           className="flex size-11 items-center justify-center rounded-full bg-sage text-ink"
         >
           <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -112,18 +112,6 @@ export default async function Home() {
           <p className={ui.small}>Sua despensa está vazia. Tire uma foto das compras ou escreva o que tem.</p>
         )}
       </section>
-
-      <nav className="mt-auto flex flex-col gap-3 border-t border-line pt-4 text-sm">
-        <Link href="/perfil/restricoes" className="text-ink underline underline-offset-4">
-          Minhas restrições
-        </Link>
-        <form action="/auth/signout" method="post">
-          <button className="text-muted underline underline-offset-4">Sair</button>
-        </form>
-        <Link href="/perfil/excluir-conta" className="text-muted underline underline-offset-4">
-          Excluir minha conta
-        </Link>
-      </nav>
     </main>
   );
 }
