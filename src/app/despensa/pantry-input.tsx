@@ -41,8 +41,8 @@ function ConfirmList({
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-line p-4">
-      <p className="font-medium">Confira antes de salvar</p>
+    <div className="flex flex-col gap-4 rounded-3xl bg-card p-5">
+      <p className={ui.h2}>Confira antes de salvar</p>
       <p className={ui.small}>Desmarque o que estiver errado e corrija os nomes, se precisar.</p>
       <ul className="flex flex-col gap-3">
         {rows.map((r, i) => (
@@ -52,12 +52,12 @@ function ConfirmList({
               checked={r.keep}
               onChange={(e) => set(i, { keep: e.target.checked })}
               aria-label={`Incluir ${r.name}`}
-              className="size-5 shrink-0"
+              className="size-5 shrink-0 accent-primary"
             />
             <input
               value={r.name}
               onChange={(e) => set(i, { name: e.target.value })}
-              className="min-w-0 flex-1 rounded-lg border border-line bg-transparent px-2 py-1.5"
+              className="min-w-0 flex-1 rounded-lg border border-line bg-white/60 px-2 py-1.5 focus:border-primary focus:outline-none"
               aria-label="Nome do item"
               maxLength={80}
             />
@@ -77,14 +77,14 @@ function ConfirmList({
         ))}
       </ul>
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="rounded-2xl bg-danger-soft p-3 text-sm text-danger">
           {error}
         </p>
       )}
       <button type="button" onClick={confirm} disabled={pending} className={ui.primary}>
         {pending ? "Salvando…" : `Confirmar ${rows.filter((r) => r.keep).length} itens`}
       </button>
-      <button type="button" onClick={onCancel} className="text-sm underline">
+      <button type="button" onClick={onCancel} className="text-sm text-muted underline underline-offset-4">
         Descartar
       </button>
     </div>
@@ -135,9 +135,9 @@ export function PantryInput({ creditsLeft }: { creditsLeft: number | null }) {
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 rounded-3xl bg-card p-5">
       <form action={submit} className="flex flex-col gap-3">
-        <label htmlFor="texto" className="font-medium">
+        <label htmlFor="texto" className={ui.label}>
           O que mudou na sua cozinha?
         </label>
         <textarea
@@ -175,12 +175,12 @@ export function PantryInput({ creditsLeft }: { creditsLeft: number | null }) {
       </form>
 
       {state.status === "error" && closed !== attempt && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="rounded-2xl bg-danger-soft p-3 text-sm text-danger">
           {state.message}
         </p>
       )}
       {saved !== null && (
-        <p role="status" className="text-sm text-primary">
+        <p role="status" className="rounded-2xl bg-lime px-4 py-3 text-sm font-medium">
           {saved} {saved === 1 ? "item salvo" : "itens salvos"} na despensa.
         </p>
       )}
