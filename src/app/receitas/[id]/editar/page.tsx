@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BackLink } from "@/components/back-link";
 import { notFound } from "next/navigation";
 import { getRecipe } from "@/lib/recipes";
 import { requireRestrictions } from "@/lib/restrictions";
@@ -13,10 +13,10 @@ export default async function EditarReceitaPage({ params }: PageProps<"/receitas
 
   return (
     <main className={ui.page}>
-      <Link href={`/receitas/${recipe.id}`} className={ui.link}>
-        ← Voltar
-      </Link>
-      <h1 className={ui.h1}>Editar receita</h1>
+      <div className="flex items-center gap-3">
+        <BackLink href={`/receitas/${recipe.id}`} label="Voltar à receita" />
+        <h1 className={ui.h1}>Editar receita</h1>
+      </div>
       <EditForm
         recipe={recipe}
         restrictions={{ allergens: r.allergens, otherAllergies: r.otherAllergies }}

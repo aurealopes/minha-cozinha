@@ -104,29 +104,29 @@ export function RecipeForm({
       <RecipeWarning check={check} />
 
       <label className="flex flex-col gap-2">
-        <span className="font-medium">Nome</span>
+        <span className={ui.label}>Nome</span>
         <input value={title} onChange={(e) => setTitle(e.target.value)} className={ui.input} />
       </label>
 
       <div className="grid grid-cols-2 gap-3">
         <label className="flex flex-col gap-2">
-          <span className="font-medium">Porções</span>
+          <span className={ui.label}>Porções</span>
           <input inputMode="numeric" value={servings} onChange={(e) => setServings(e.target.value)} className={ui.input} />
         </label>
         <label className="flex flex-col gap-2">
-          <span className="font-medium">Tempo (min)</span>
+          <span className={ui.label}>Tempo (min)</span>
           <input inputMode="numeric" value={minutes} onChange={(e) => setMinutes(e.target.value)} className={ui.input} />
         </label>
       </div>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-2 font-medium">Ingredientes</legend>
+        <legend className={`${ui.label} mb-2`}>Ingredientes</legend>
         {ingredients.map((item, index) => {
           const c = item.rawText.trim()
             ? checkIngredient({ name: item.name || item.rawText, rawText: item.rawText }, restrictions)
             : null;
           return (
-            <div key={index} className="flex flex-col gap-1 rounded-xl border border-line p-3">
+            <div key={index} className="flex flex-col gap-2 rounded-2xl bg-card p-4">
               <div className="flex items-start gap-2">
                 <input
                   aria-label={`Ingrediente ${index + 1}`}
@@ -139,9 +139,11 @@ export function RecipeForm({
                   type="button"
                   aria-label="Remover ingrediente"
                   onClick={() => setIngredients((list) => list.filter((_, i) => i !== index))}
-                  className="text-muted"
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-line hover:text-ink"
                 >
-                  ✕
+                  <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
                 </button>
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
@@ -150,7 +152,7 @@ export function RecipeForm({
                   <input
                     value={item.name}
                     onChange={(e) => update(index, { name: e.target.value })}
-                    className="w-40 border-b border-dashed border-line bg-transparent outline-none"
+                    className="w-40 border-b border-dashed border-muted/50 bg-transparent text-ink outline-none focus:border-primary"
                   />
                 </label>
                 {c && <IngredientBadge check={c} />}
@@ -166,30 +168,30 @@ export function RecipeForm({
         <button
           type="button"
           onClick={() => setIngredients((list) => [...list, { rawText: "", name: "", quantity: null, unit: null }])}
-          className={ui.link}
+          className="self-start rounded-full bg-sage px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-line"
         >
           + Adicionar ingrediente
         </button>
       </fieldset>
 
       <label className="flex flex-col gap-2">
-        <span className="font-medium">Modo de preparo</span>
+        <span className={ui.label}>Modo de preparo</span>
         <textarea rows={8} value={steps} onChange={(e) => setSteps(e.target.value)} className={ui.input} />
         <span className={ui.small}>Um passo por linha.</span>
       </label>
 
       <label className="flex flex-col gap-2">
-        <span className="font-medium">Fonte</span>
+        <span className={ui.label}>Fonte</span>
         <input value={sourceName} onChange={(e) => setSourceName(e.target.value)} className={ui.input} />
         {draft.sourceUrl && (
-          <a href={draft.sourceUrl} target="_blank" rel="noreferrer" className={`${ui.small} underline`}>
+          <a href={draft.sourceUrl} target="_blank" rel="noreferrer" className={ui.link}>
             Abrir original
           </a>
         )}
       </label>
 
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className={`${ui.alert} text-sm`}>
           {error}
         </p>
       )}
