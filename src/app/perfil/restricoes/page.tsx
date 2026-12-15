@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BackLink } from "@/components/back-link";
 import { ALLERGENS } from "@/lib/allergy/allergens";
 import { requireRestrictions } from "@/lib/restrictions";
 import { one } from "@/lib/restrictions/params";
@@ -15,10 +16,10 @@ export default async function RestricoesPage({ searchParams }: PageProps<"/perfi
 
   return (
     <main className={ui.page}>
-      <Link href="/" className={ui.link}>
-        ← Início
-      </Link>
-      <h1 className={ui.h1}>Minhas restrições</h1>
+      <div className="flex items-center gap-3">
+        <BackLink href="/" label="Voltar ao início" />
+        <h1 className={ui.h1}>Minhas restrições</h1>
+      </div>
 
       {saved && (
         <p role="status" className="text-sm text-primary">
@@ -26,14 +27,16 @@ export default async function RestricoesPage({ searchParams }: PageProps<"/perfi
         </p>
       )}
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-medium">Alergias e intolerâncias</h2>
+      <section className={`${ui.card} flex flex-col gap-3`}>
+        <h2 className={ui.label}>Alergias e intolerâncias</h2>
         {r.noAllergies ? (
           <p className={ui.lead}>Nenhuma.</p>
         ) : (
-          <ul className="list-disc pl-5">
+          <ul className="flex flex-wrap gap-2">
             {allergies.map((a) => (
-              <li key={a}>{a}</li>
+              <li key={a} className="rounded-full bg-danger-soft px-3 py-1 text-sm font-medium text-danger">
+                {a}
+              </li>
             ))}
           </ul>
         )}
@@ -48,8 +51,8 @@ export default async function RestricoesPage({ searchParams }: PageProps<"/perfi
         </Link>
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-medium">Preferências</h2>
+      <section className={`${ui.card} flex flex-col gap-3`}>
+        <h2 className={ui.label}>Preferências</h2>
         <p className={ui.lead}>
           Não gosto de: {r.dislikes.length ? r.dislikes.join(", ") : "nada informado"}
         </p>

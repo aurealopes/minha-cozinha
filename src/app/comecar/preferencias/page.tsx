@@ -16,6 +16,7 @@ export default async function PreferenciasPage({
 
   return (
     <main className={ui.page}>
+      {mode === "onboarding" && <p className={ui.label}>Passo 3 de 3</p>}
       <h1 className={ui.h1}>Preferências</h1>
       <p className={ui.lead}>
         Opcional. Ajuda a escolher o que sugerir, mas não esconde receitas como a alergia.
@@ -25,7 +26,7 @@ export default async function PreferenciasPage({
         <input type="hidden" name="modo" value={mode} />
 
         <div className="flex flex-col gap-2">
-          <label htmlFor="naoGosta" className="font-medium">
+          <label htmlFor="naoGosta" className={ui.label}>
             O que você não come ou não gosta
           </label>
           <input
@@ -39,19 +40,23 @@ export default async function PreferenciasPage({
           <p className={ui.small}>Separe por vírgula.</p>
         </div>
 
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 font-medium">Alimentação</legend>
+        <fieldset className="flex flex-wrap gap-2">
+          <legend className={`${ui.label} mb-2`}>Alimentação</legend>
           {[
             { value: "", label: "Como de tudo" },
             { value: "vegetariana", label: "Vegetariana" },
             { value: "vegana", label: "Vegana" },
           ].map((o) => (
-            <label key={o.value} className="flex items-center gap-3">
+            <label
+              key={o.value}
+              className="cursor-pointer rounded-full bg-sage px-4 py-2 text-sm transition-colors hover:bg-line has-[:checked]:bg-ink has-[:checked]:text-canvas has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary"
+            >
               <input
                 type="radio"
                 name="dieta"
                 value={o.value}
                 defaultChecked={(current.diet ?? "") === o.value}
+                className="sr-only"
               />
               {o.label}
             </label>

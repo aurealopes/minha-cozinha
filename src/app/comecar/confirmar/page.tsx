@@ -22,10 +22,11 @@ export default async function ConfirmarPage({ searchParams }: PageProps<"/comeca
 
   return (
     <main className={ui.page}>
+      {mode === "onboarding" && <p className={ui.label}>Passo 2 de 3</p>}
       <h1 className={ui.h1}>Confirme suas restrições</h1>
 
       {noAllergies ? (
-        <p className={ui.lead}>
+        <p className={`${ui.card} text-ink`}>
           Você informou que <strong>não tem alergia nem intolerância alimentar</strong>. As
           sugestões não vão filtrar nenhum ingrediente. Se isso mudar, atualize no Perfil.
         </p>

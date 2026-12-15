@@ -1,3 +1,4 @@
+import { ui } from "@/components/ui";
 import { LoginButton } from "./login-button";
 
 export default async function LoginPage({
@@ -10,17 +11,23 @@ export default async function LoginPage({
 
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-6">
-      <h1 className="text-2xl font-semibold">Minha Cozinha</h1>
-      <p className="text-muted">
-        Entre para salvar suas receitas, sua despensa e suas restrições.
-      </p>
+      <div className="flex flex-col gap-4 rounded-3xl bg-primary p-7 text-canvas">
+        <span className="self-start rounded-full bg-lime px-3 py-1 text-sm font-medium text-ink">
+          Assistente de refeições
+        </span>
+        <h1 className="text-4xl font-medium tracking-tight">Minha Cozinha</h1>
+        <p className="text-canvas/80">
+          O que cozinhar hoje com o que você tem em casa, sem o que você não pode comer.
+        </p>
+      </div>
+      <p className={ui.lead}>Entre para salvar suas receitas, sua despensa e suas restrições.</p>
       {deleted && (
         <p role="status" className="text-sm text-muted">
           Sua conta e seus dados foram excluídos.
         </p>
       )}
       {failed && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className={`${ui.alert} text-sm`}>
           O login não foi concluído. Tente de novo.
         </p>
       )}
