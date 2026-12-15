@@ -3,9 +3,10 @@ import { applyFilters, parseFilters, type FilteredRow } from "@/lib/filters";
 import { listRecipes, type Recipe } from "@/lib/recipes";
 import { pantryKeys } from "@/lib/pantry";
 import { requireRestrictions } from "@/lib/restrictions";
-import { RecipeBadge } from "@/components/recipe/allergy-ui";
-import { DietBadge } from "@/components/catalog/diet-badge";
+import { Badges } from "@/components/recipe/recipe-badges";
 import { CoverageLine, FilterPanel } from "@/components/filters/filter-panel";
+import { BackLink } from "@/components/back-link";
+import { RecipeList, RecipeRow } from "@/components/recipe/recipe-list";
 import { ui } from "@/components/ui";
 
 export default async function LivroPage({ searchParams }: PageProps<"/livro">) {
@@ -21,19 +22,17 @@ export default async function LivroPage({ searchParams }: PageProps<"/livro">) {
 
   return (
     <main className={ui.page}>
-      <Link href="/" className={ui.link}>
-        ← Início
-      </Link>
-      <div className="flex items-center justify-between gap-3">
-        <h1 className={ui.h1}>Meu livro</h1>
-        <span className="flex gap-2">
-          <Link href="/catalogo" className="rounded-full border border-line px-4 py-2 text-sm font-medium">
-            Catálogo
-          </Link>
-          <Link href="/importar" className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-lime">
-            + Importar
-          </Link>
-        </span>
+      <div className="flex items-center gap-3">
+        <BackLink href="/" label="Voltar ao início" />
+        <h1 className={`${ui.h1} flex-1`}>Meu livro</h1>
+      </div>
+      <div className="flex gap-2">
+        <Link href="/importar" className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-lime hover:bg-primary-hover">
+          + Importar
+        </Link>
+        <Link href="/catalogo" className="rounded-full bg-sage px-4 py-2 text-sm font-medium hover:bg-line">
+          Ver o catálogo
+        </Link>
       </div>
 
       {sp.excluida === "1" && (
@@ -43,7 +42,7 @@ export default async function LivroPage({ searchParams }: PageProps<"/livro">) {
       )}
 
       {recipes.length === 0 ? (
-        <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-line p-6 text-center">
+        <div className={`${ui.card} flex flex-col gap-3 text-center`}>
           <p className={ui.lead}>Seu livro ainda está vazio.</p>
           <p className={ui.small}>
             Comece pelas receitas do catálogo ou importe uma do Instagram, de um site, de um texto ou de um print.
@@ -63,35 +62,26 @@ export default async function LivroPage({ searchParams }: PageProps<"/livro">) {
             {shown.length === 0 && (
               <>
                 {" · "}
-                <Link href="/livro" className="underline">
+                <Link href="/livro" className="font-medium text-primary underline underline-offset-4">
                   limpar
                 </Link>
               </>
             )}
           </p>
-          <ul className="flex flex-col divide-y divide-line">
-            {shown.map(({ item: rec, check, diet, coverage }: FilteredRow<Recipe>) => {
-              return (
-                <li key={rec.id}>
-                  <Link href={`/receitas/${rec.id}`} className="flex flex-col gap-1 py-3">
-                    <span className="flex items-start justify-between gap-3">
-                      <span className="font-medium">{rec.title}</span>
-                      <span className="flex flex-wrap justify-end gap-1">
-                        <RecipeBadge check={check} />
-                        <DietBadge diet={diet} />
-                      </span>
-                    </span>
-                    <span className={ui.small}>
-                      {[rec.totalMinutes && `${rec.totalMinutes} min`, rec.sourceName]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </span>
-                    <CoverageLine coverage={coverage} />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          {shown.length > 0 && (
+            <RecipeList>
+              {shown.map(({ item: rec, check, diet, coverage }: FilteredRow<Recipe>) => (
+                <RecipeRow
+                  key={rec.id}
+                  href={`/receitas/${rec.id}`}
+                  title={rec.title}
+                  meta={[rec.totalMinutes && `${rec.totalMinutes} min`, rec.sourceName].filter(Boolean).join(" · ")}
+                  badges={<Badges check={check} diet={diet} />}
+                  extra={<CoverageLine coverage={coverage} />}
+                />
+              ))}
+            </RecipeList>
+          )}
         </>
       )}
     </main>
