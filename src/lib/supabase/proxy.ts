@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { publicEnv } from "@/lib/env";
 
 // Rotas abertas sem login.
-const PUBLIC_PATHS = ["/login", "/auth", "/api/cron", "/manifest.webmanifest"];
+const PUBLIC_PATHS = ["/login", "/privacidade", "/auth", "/api/cron", "/manifest.webmanifest"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });

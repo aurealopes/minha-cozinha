@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-// Telas sem barra: antes do login e durante o onboarding.
-const HIDDEN = ["/login", "/comecar", "/auth"];
+// Telas sem barra: antes do login, durante o onboarding e na privacidade (pública).
+const HIDDEN = ["/login", "/comecar", "/auth", "/privacidade"];
 
 const TABS: { href: string; label: string; match: string[]; icon: string }[] = [
   { href: "/", label: "Início", match: ["/"], icon: "M4 11l8-7 8 7v8a1 1 0 01-1 1h-4v-6h-6v6H5a1 1 0 01-1-1z" },
