@@ -18,15 +18,17 @@ const TABS: { mode: Mode; label: string }[] = [
 export function ImportFlow({
   restrictions,
   creditsLeft,
+  initialLink = "",
 }: {
   restrictions: Restrictions;
   creditsLeft: number | null;
+  initialLink?: string;
 }) {
   const [state, formAction, pending] = useActionState<ExtractState, FormData>(extractAction, {
     status: "idle",
   });
   const [mode, setMode] = useState<Mode>("link");
-  const [link, setLink] = useState("");
+  const [link, setLink] = useState(initialLink);
   const [attempt, setAttempt] = useState(0);
   const [restarted, setRestarted] = useState(-1);
 

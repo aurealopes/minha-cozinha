@@ -4,10 +4,10 @@ import { redirect } from "next/navigation";
 import { listRecipes } from "@/lib/recipes";
 import { listPantry } from "@/lib/pantry";
 import { pantryKey } from "@/lib/pantry/match";
-import { getRestrictions } from "@/lib/restrictions";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { AgentError, askAgent } from "./ai";
-import { buildCandidates, type Profile } from "./candidates";
+import { buildCandidates } from "./candidates";
+import { loadProfile } from "./profile";
 import { requestSchema, type Suggestion } from "./schema";
 import { buildSources } from "./sources";
 import { fallback, validate } from "./validate";
@@ -28,13 +28,7 @@ export async function suggestAction(input: unknown): Promise<SuggestResult> {
   if (!parsed.success) return { status: "erro", message: "Escolha a refeição e o tempo.", creditsLeft: null };
   const req = parsed.data;
 
-  const r = await getRestrictions();
-  if (!r?.confirmedAt) redirect("/comecar");
-  const profile: Profile = {
-    restrictions: { allergens: r.allergens, otherAllergies: r.otherAllergies },
-    diet: r.diet,
-    dislikes: r.dislikes,
-  };
+  const profile = await loadProfile();
 
   const supabase = await createClient();
   const [recipes, pantry, credits] = await Promise.all([listRecipes(), listPantry(), supabase.rpc("credits_left")]);
