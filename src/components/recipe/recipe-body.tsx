@@ -24,13 +24,13 @@ export function IngredientList({
           const have = hasPantry && !isBasic(ing.name) && pantry.some((p) => itemMatches(p, ing.name));
           const missing = hasPantry && !isBasic(ing.name) && !have;
           return (
-            <li key={i} className="flex flex-wrap items-center justify-between gap-2 py-3">
-              <span className="min-w-0 flex-1">{ing.rawText}</span>
-              <span className="flex flex-wrap items-center gap-2">
+            <li key={i} className="flex items-start justify-between gap-3 py-3">
+              <span className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
+                <span>{ing.rawText}</span>
                 <IngredientBadge check={checks[i]} />
-                {have && <span className="rounded-full bg-lime px-2 py-0.5 text-xs font-semibold">Tem em casa</span>}
-                {missing && <span className="text-xs font-semibold text-muted">Falta</span>}
               </span>
+              {have && <span className="mt-0.5 shrink-0 rounded-full bg-lime px-2 py-0.5 text-xs font-semibold">Tem em casa</span>}
+              {missing && <span className="mt-1 shrink-0 text-xs font-semibold text-muted">Falta</span>}
             </li>
           );
         })}
