@@ -77,7 +77,7 @@ export function ImportFlow({
 
   return (
     <div className="flex flex-col gap-5">
-      <div role="tablist" className="flex gap-2">
+      <div role="tablist" className="flex gap-1 rounded-full bg-sage p-1">
         {TABS.map((t) => (
           <button
             key={t.mode}
@@ -85,8 +85,8 @@ export function ImportFlow({
             role="tab"
             aria-selected={mode === t.mode}
             onClick={() => setMode(t.mode)}
-            className={`rounded-full px-4 py-2 text-sm ${
-              mode === t.mode ? "bg-foreground text-background" : "border border-line"
+            className={`flex-1 rounded-full px-3 py-2 text-sm font-medium transition-colors ${
+              mode === t.mode ? "bg-ink text-canvas" : "text-ink hover:bg-line"
             }`}
           >
             {t.label}
@@ -95,9 +95,10 @@ export function ImportFlow({
       </div>
 
       <form action={submit} className="flex flex-col gap-4">
+        <div className={`${ui.card} flex flex-col gap-4`}>
         {mode === "link" && (
           <div className="flex flex-col gap-2">
-            <label htmlFor="link" className="font-medium">
+            <label htmlFor="link" className={ui.label}>
               Link do Instagram ou de um site de receitas
             </label>
             <div className="flex gap-2">
@@ -112,7 +113,11 @@ export function ImportFlow({
                 className={ui.input}
                 required
               />
-              <button type="button" onClick={pasteLink} className={`${ui.secondary} px-4`}>
+              <button
+                type="button"
+                onClick={pasteLink}
+                className="shrink-0 rounded-full bg-sage px-4 text-sm font-medium text-ink transition-colors hover:bg-line"
+              >
                 Colar
               </button>
             </div>
@@ -124,7 +129,7 @@ export function ImportFlow({
 
         {mode === "texto" && (
           <div className="flex flex-col gap-2">
-            <label htmlFor="texto" className="font-medium">
+            <label htmlFor="texto" className={ui.label}>
               Texto da receita
             </label>
             <textarea
@@ -141,24 +146,26 @@ export function ImportFlow({
 
         {mode === "print" && (
           <div className="flex flex-col gap-2">
-            <label htmlFor="imagem" className="font-medium">
+            <label htmlFor="imagem" className={ui.label}>
               Print do post com a receita
             </label>
-            <input id="imagem" name="imagem" type="file" accept="image/*" required />
+            <input id="imagem" name="imagem" type="file" accept="image/*" required className="text-sm text-muted file:mr-3 file:rounded-full file:border-0 file:bg-sage file:px-4 file:py-2 file:text-sm file:font-medium file:text-ink" />
             <input name="fonte" placeholder="De onde veio? (opcional, ex.: @perfil)" className={ui.input} />
             <p className={ui.small}>A imagem é usada só para ler a receita e não fica guardada.</p>
           </div>
         )}
 
+        </div>
+
         {state.status === "error" && (
-          <div role="alert" className="flex flex-col gap-2 text-sm text-red-700">
+          <div role="alert" className={`${ui.alert} flex flex-col gap-2 text-sm`}>
             <p>{state.message}</p>
             {state.offerFallback && mode === "link" && (
               <div className="flex gap-3">
-                <button type="button" className="underline" onClick={() => setMode("texto")}>
+                <button type="button" className="font-medium underline underline-offset-4" onClick={() => setMode("texto")}>
                   Colar o texto
                 </button>
-                <button type="button" className="underline" onClick={() => setMode("print")}>
+                <button type="button" className="font-medium underline underline-offset-4" onClick={() => setMode("print")}>
                   Mandar print
                 </button>
               </div>

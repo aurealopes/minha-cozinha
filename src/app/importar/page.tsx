@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BackLink } from "@/components/back-link";
 import { requireRestrictions } from "@/lib/restrictions";
 import { createClient } from "@/lib/supabase/server";
 import { ui } from "@/components/ui";
@@ -14,10 +14,10 @@ export default async function ImportarPage({ searchParams }: PageProps<"/importa
 
   return (
     <main className={ui.page}>
-      <Link href="/" className={ui.link}>
-        ← Início
-      </Link>
-      <h1 className={ui.h1}>Importar receita</h1>
+      <div className="flex items-center gap-3">
+        <BackLink href="/" label="Voltar ao início" />
+        <h1 className={ui.h1}>Importar receita</h1>
+      </div>
       <ImportFlow
         restrictions={{ allergens: r.allergens, otherAllergies: r.otherAllergies }}
         creditsLeft={typeof left === "number" ? left : null}
