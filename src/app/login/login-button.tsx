@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { ui } from "@/components/ui";
 
 export function LoginButton({ next }: { next: string }) {
   const [loading, setLoading] = useState(false);
@@ -34,12 +35,12 @@ export function LoginButton({ next }: { next: string }) {
       <button
         onClick={signIn}
         disabled={loading}
-        className="rounded-full bg-primary px-6 py-3.5 font-semibold text-lime disabled:opacity-60"
+        className={ui.primary}
       >
         {loading ? "Abrindo o Google…" : "Entrar com Google"}
       </button>
       {error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className={`${ui.alert} text-sm`}>
           Não deu para entrar: {error}
         </p>
       )}

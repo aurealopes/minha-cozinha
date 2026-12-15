@@ -24,6 +24,7 @@ export default async function AlergiasPage({ searchParams }: PageProps<"/comecar
 
   return (
     <main className={ui.page}>
+      {fromUrl.mode === "onboarding" && <p className={ui.label}>Passo 1 de 3</p>}
       <h1 className={ui.h1}>Você tem alguma alergia ou intolerância alimentar?</h1>
       <p className={ui.lead}>
         Usamos isso só para filtrar receitas: nunca vamos sugerir algo com o que você marcar.
@@ -50,7 +51,7 @@ export default async function AlergiasPage({ searchParams }: PageProps<"/comecar
         </fieldset>
 
         <div className="flex flex-col gap-2">
-          <label htmlFor="outras" className="font-medium">
+          <label htmlFor="outras" className={ui.label}>
             Outra alergia que não está na lista
           </label>
           <input
@@ -68,7 +69,7 @@ export default async function AlergiasPage({ searchParams }: PageProps<"/comecar
         </div>
 
         {error && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className={`${ui.alert} text-sm`}>
             Marque pelo menos uma opção ou toque em &quot;Não tenho alergia&quot;.
           </p>
         )}

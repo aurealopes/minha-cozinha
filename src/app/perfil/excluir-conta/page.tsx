@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BackLink } from "@/components/back-link";
 import { ui } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { deleteAccountAction } from "@/lib/account/actions";
@@ -17,10 +17,10 @@ export default async function ExcluirContaPage({
 
   return (
     <main className={ui.page}>
-      <Link href="/" className={ui.link}>
-        ← Voltar
-      </Link>
-      <h1 className={ui.h1}>Excluir minha conta</h1>
+      <div className="flex items-center gap-3">
+        <BackLink href="/" label="Voltar ao início" />
+        <h1 className={ui.h1}>Excluir minha conta</h1>
+      </div>
 
       <div className={ui.alert}>
         <p className="font-medium">Isso não pode ser desfeito.</p>
@@ -33,8 +33,8 @@ export default async function ExcluirContaPage({
         </ul>
       </div>
 
-      <div className={ui.small}>
-        <p className="font-medium">O que fica fora do app</p>
+      <div className={`${ui.card} text-sm text-muted`}>
+        <p className="font-medium text-ink">O que fica fora do app</p>
         <ul className="mt-1 list-disc pl-5">
           <li>
             A permissão de login no Google. Para tirar, vá na sua Conta Google → Segurança → Apps
@@ -62,13 +62,13 @@ export default async function ExcluirContaPage({
           />
         </label>
         {error && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className={`${ui.alert} text-sm`}>
             {error}
           </p>
         )}
         <SubmitButton
           pendingText="Excluindo…"
-          className="rounded-full bg-red-700 px-6 py-3 text-center font-medium text-white disabled:opacity-60"
+          className="rounded-full bg-danger px-6 py-3.5 text-center font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60"
         >
           Excluir minha conta
         </SubmitButton>
