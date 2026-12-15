@@ -85,7 +85,7 @@ export function RecipeForm({
   return (
     <div className="flex flex-col gap-6">
       {draft.missing.length > 0 && (
-        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+        <div className="rounded-2xl bg-warn-soft p-4 text-sm text-warn">
           <p>
             O conteúdo não trouxe {draft.missing.map((m) => MISSING_LABEL[m]).join(", ")}. Complete à mão
             {onRestart && (
@@ -156,7 +156,7 @@ export function RecipeForm({
                 {c && <IngredientBadge check={c} />}
               </div>
               {c?.status === "desconhecido" && (
-                <p className="text-xs text-amber-800">
+                <p className="text-xs text-warn">
                   Tente o nome mais comum do ingrediente no campo &quot;item&quot; (ex.: &quot;páprica&quot;).
                 </p>
               )}

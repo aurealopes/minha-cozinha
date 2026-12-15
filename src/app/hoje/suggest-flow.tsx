@@ -11,9 +11,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { ui } from "@/components/ui";
 
 const chip = (on: boolean) =>
-  `rounded-full border px-4 py-2 text-sm ${
-    on ? "border-foreground bg-foreground text-background" : "border-line"
-  }`;
+  `rounded-full px-4 py-2 text-sm transition-colors ${on ? "bg-ink text-canvas" : "bg-sage text-ink hover:bg-line"}`;
 
 export function SuggestFlow({ creditsLeft, initialMeal }: { creditsLeft: number | null; initialMeal: Meal }) {
   const [meal, setMeal] = useState<Meal>(initialMeal);
@@ -45,7 +43,7 @@ export function SuggestFlow({ creditsLeft, initialMeal }: { creditsLeft: number 
   return (
     <div className="flex flex-col gap-5">
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 font-medium">Qual refeição?</legend>
+        <legend className={`${ui.label} mb-2`}>Qual refeição?</legend>
         <div className="flex flex-wrap gap-2">
           {MEALS.map((m) => (
             <button key={m} type="button" onClick={() => setMeal(m)} className={chip(meal === m)} aria-pressed={meal === m}>
@@ -56,7 +54,7 @@ export function SuggestFlow({ creditsLeft, initialMeal }: { creditsLeft: number 
       </fieldset>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 font-medium">Quanto tempo você tem?</legend>
+        <legend className={`${ui.label} mb-2`}>Quanto tempo você tem?</legend>
         <div className="flex flex-wrap gap-2">
           {MINUTES.map((t) => (
             <button key={t} type="button" onClick={() => setMinutes(t)} className={chip(minutes === t)} aria-pressed={minutes === t}>
@@ -67,7 +65,7 @@ export function SuggestFlow({ creditsLeft, initialMeal }: { creditsLeft: number 
       </fieldset>
 
       <button type="button" onClick={() => ask(false)} disabled={pending} className={ui.primary}>
-        {pending ? "Pensando…" : "Sugerir"}
+        {pending ? "Pensando…" : "Ver sugestões"}
       </button>
       <p className={ui.small}>
         Cada pedido gasta 1 crédito{credits !== null ? ` (você tem ${credits} hoje)` : ""}. Alergias e preferências são
@@ -75,12 +73,12 @@ export function SuggestFlow({ creditsLeft, initialMeal }: { creditsLeft: number 
       </p>
 
       {result?.status === "erro" && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="rounded-2xl bg-danger-soft p-4 text-sm text-danger">
           {result.message}
         </p>
       )}
       {result?.status === "vazio" && (
-        <div role="status" className="flex flex-col gap-3 rounded-2xl border border-line p-4">
+        <div role="status" className="flex flex-col gap-3 rounded-3xl bg-card p-5">
           <p className="font-medium">{result.message}</p>
           {sites?.status !== "ok" && (
             <>
@@ -113,7 +111,7 @@ export function SuggestFlow({ creditsLeft, initialMeal }: { creditsLeft: number 
                   <a href={s.href} target="_blank" rel="noopener noreferrer" className={`${ui.secondary} w-full`}>
                     Ver no site
                   </a>
-                  <a href={`/importar?url=${encodeURIComponent(s.href)}`} className="text-center text-sm underline">
+                  <a href={`/importar?url=${encodeURIComponent(s.href)}`} className={`${ui.link} text-center`}>
                     Salvar no meu livro
                   </a>
                 </div>
@@ -139,15 +137,15 @@ export function SuggestFlow({ creditsLeft, initialMeal }: { creditsLeft: number 
                   <input type="hidden" name="evento" value={result.eventId ?? ""} />
                   <input type="hidden" name="posicao" value={i} />
                   <input type="hidden" name="href" value={s.href} />
-                  <SubmitButton className={`${ui.secondary} w-full`} pendingText="Abrindo…">
-                    Quero esta
+                  <SubmitButton className={`${i === 0 ? ui.primary : ui.secondary} w-full`} pendingText="Abrindo…">
+                    Cozinhar esta
                   </SubmitButton>
                 </form>
               </SuggestionCard>
             ))}
           </ol>
-          <button type="button" onClick={() => ask(true)} disabled={pending} className="text-sm underline">
-            {pending ? "Buscando…" : "Mostrar outras"}
+          <button type="button" onClick={() => ask(true)} disabled={pending} className={ui.secondary}>
+            {pending ? "Buscando…" : "Nenhuma serve? Outras ideias"}
           </button>
         </section>
       )}
@@ -156,27 +154,42 @@ export function SuggestFlow({ creditsLeft, initialMeal }: { creditsLeft: number 
 }
 
 function originLabel(s: Suggestion) {
-  if (s.origin === "livro") return "do seu livro";
-  if (s.origin === "catalogo") return "do catálogo";
-  return `do site ${siteOf(s.href)?.name ?? "externo"}`;
+  if (s.origin === "livro") return "Do seu livro";
+  if (s.origin === "catalogo") return "Do catálogo";
+  return `Do site ${siteOf(s.href)?.name ?? "externo"}`;
+}
+
+function Check() {
+  return (
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0 text-primary">
+      <path d="M5 12l5 5 9-10" />
+    </svg>
+  );
 }
 
 function SuggestionCard({ s, children }: { s: Suggestion; children: React.ReactNode }) {
   return (
-    <li className="flex flex-col gap-3 rounded-2xl border border-line p-4">
+    <li className="flex flex-col gap-4 rounded-3xl bg-card p-5">
       <div className="flex flex-col gap-1">
-        <span className="text-lg font-medium">{s.title}</span>
-        <span className={ui.small}>
-          {[s.totalMinutes ? `${s.totalMinutes} min` : "tempo não informado", originLabel(s)].join(" · ")}
-        </span>
+        <div className="flex items-center justify-between gap-3">
+          <span className={`${ui.label} ${s.origin === "livro" ? "text-primary" : ""}`}>{originLabel(s)}</span>
+          <span className={ui.small}>{s.totalMinutes ? `${s.totalMinutes} min` : "tempo não informado"}</span>
+        </div>
+        <span className="text-xl font-medium tracking-tight">{s.title}</span>
       </div>
-      <p>{s.reason}</p>
-      <div className="flex flex-col gap-1 text-sm">
-        {s.have.length > 0 && <span>✓ Usa: {s.have.join(", ")}</span>}
+      <div className="flex flex-col gap-2 rounded-2xl bg-canvas p-4 text-sm">
+        <span className="font-semibold">Por que essa</span>
+        <p>{s.reason}</p>
+        {s.have.length > 0 && (
+          <span className="flex gap-2">
+            <Check />
+            <span>Usa o que você tem: {s.have.join(", ")}</span>
+          </span>
+        )}
         {s.missing.length > 0 && <span className="text-muted">Falta: {s.missing.join(", ")}</span>}
       </div>
       {s.labelChecks.length > 0 && (
-        <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+        <div className="rounded-2xl bg-warn-soft p-3 text-sm text-warn">
           Confira o rótulo:{" "}
           {s.labelChecks
             .map((l) =>
