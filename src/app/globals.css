@@ -21,6 +21,8 @@
   --color-lime: #ddf27a;        /* texto na ação, "tem em casa" */
   --color-danger: #9a2e1c;      /* alergia, excluir */
   --color-danger-soft: #fde8e4;
+  --color-warn: #5c4a00;        /* "confira o rótulo" (pode conter) */
+  --color-warn-soft: #fff3c4;
 
   --color-background: var(--color-canvas);
   --color-foreground: var(--color-ink);
