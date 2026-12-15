@@ -168,6 +168,7 @@ Ideias do case original (2021) registradas em 11/12/2026. Ainda não estão prio
 | Importar receita de caderno | Foto de receita manuscrita vira receita no livro, como no ReciMe. | Ideia de 11/12. Estende a importação por print. Letra à mão erra mais, então a revisão antes de salvar é obrigatória. |
 | Login por e-mail | Entrar com código de 6 dígitos enviado por e-mail, para quem não quer usar o Google. | Decidido em 11/12: entra depois da demo. Tem que ser código, não link: o link abre no Safari e não chega à PWA no iPhone. Precisa de provedor de e-mail próprio (SMTP), porque o do Supabase manda poucos e-mails por hora. |
 | Comprar o que falta (etapa final, audaciosa) | Manda os itens que faltam na despensa para um mercado ou app de delivery. | Ideia de 11/12. Depende de parceria ou API de varejo, e conversa com a lista de compras do R2. Fica por último. |
+| Onboarding antes do cadastro | Telas curtas que mostram o que o app faz (despensa, livro, "O que cozinho hoje?") antes de pedir a conta Google. | Pedido da Aurea em 15/12. Hoje a primeira tela já é o login, e quem chega não sabe o que ganha ao entrar. Pular deve ser fácil, e o onboarding de restrições (/comecar) continua depois do login. |
 
 ## Decisões abertas
 
