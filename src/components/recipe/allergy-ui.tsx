@@ -5,7 +5,7 @@ import type { IngredientCheck, RecipeCheck } from "@/lib/allergy/check";
 
 const lower = (ids: AllergenId[]) => ids.map((a) => ALLERGENS[a].label.toLowerCase()).join(", ");
 
-const RED = "bg-red-100 text-red-900";
+const RED = "bg-danger text-white";
 const AMBER = "bg-warn-soft text-warn";
 
 export function IngredientBadge({ check }: { check: IngredientCheck }) {
@@ -71,12 +71,12 @@ export function RecipeWarning({ check }: { check: RecipeCheck }) {
   return (
     <div
       role="alert"
-      className="rounded-2xl border border-red-300 bg-red-50 p-4 text-sm text-red-900"
+      className="rounded-2xl bg-danger-soft p-4 text-sm text-danger"
     >
       {names.length > 0 ? (
-        <p className="font-medium">⚠️ Esta receita tem {names.join(", ")}, que você marcou como alergia.</p>
+        <p className="font-medium">Esta receita tem {names.join(", ")}, que você marcou como alergia.</p>
       ) : (
-        <p className="font-medium">⚠️ Não conseguimos confirmar que esta receita é segura para você.</p>
+        <p className="font-medium">Não conseguimos confirmar que esta receita é segura para você.</p>
       )}
       <ul className="mt-2 list-disc space-y-1 pl-5">
         {check.hasUnknown && <li>Alguns ingredientes não foram reconhecidos.</li>}

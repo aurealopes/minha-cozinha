@@ -6,7 +6,10 @@ import { saveCatalogRecipeAction } from "@/lib/catalog/actions";
 import { recipeDiet } from "@/lib/diet";
 import { savedCatalogSlugs } from "@/lib/recipes";
 import { requireRestrictions } from "@/lib/restrictions";
-import { IngredientBadge, RecipeWarning } from "@/components/recipe/allergy-ui";
+import { RecipeWarning } from "@/components/recipe/allergy-ui";
+import { IngredientList, StepList } from "@/components/recipe/recipe-body";
+import { BackLink } from "@/components/back-link";
+import { pantryKeys } from "@/lib/pantry";
 import { DietBadge } from "@/components/catalog/diet-badge";
 import { SubmitButton } from "@/components/submit-button";
 import { ui } from "@/components/ui";
@@ -17,28 +20,25 @@ export default async function CatalogoReceitaPage({ params }: PageProps<"/catalo
   if (!recipe) notFound();
 
   const r = await requireRestrictions();
-  const savedId = (await savedCatalogSlugs()).get(recipe.slug);
+  const [saved, pantry] = await Promise.all([savedCatalogSlugs(), pantryKeys()]);
+  const savedId = saved.get(recipe.slug);
   const check = checkRecipe(recipe.ingredients, { allergens: r.allergens, otherAllergies: r.otherAllergies });
 
   return (
     <main className={ui.page}>
-      <Link href="/catalogo" className={ui.link}>
-        ← Catálogo
-      </Link>
+      <BackLink href="/catalogo" label="Voltar ao catálogo" />
 
       <div className="flex flex-col gap-2">
         <h1 className={ui.h1}>{recipe.title}</h1>
         <p className={ui.lead}>{recipe.summary}</p>
-        <p className={`${ui.small} flex flex-wrap items-center gap-2`}>
-          <span>
-            {[
-              `${recipe.totalMinutes} min`,
-              `${recipe.servings} ${recipe.servings === 1 ? "porção" : "porções"}`,
-              recipe.meals.map((m) => MEAL_LABEL[m]).join(", "),
-            ].join(" · ")}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={ui.tag}>{recipe.totalMinutes} min</span>
+          <span className={ui.tag}>
+            {recipe.servings} {recipe.servings === 1 ? "porção" : "porções"}
           </span>
+          <span className={ui.tag}>{recipe.meals.map((m) => MEAL_LABEL[m]).join(", ")}</span>
           <DietBadge diet={recipeDiet(recipe.ingredients)} />
-        </p>
+        </div>
       </div>
 
       <RecipeWarning check={check} />
@@ -56,26 +56,8 @@ export default async function CatalogoReceitaPage({ params }: PageProps<"/catalo
         </form>
       )}
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-medium">Ingredientes</h2>
-        <ul className="flex flex-col gap-2">
-          {recipe.ingredients.map((ing, i) => (
-            <li key={i} className="flex flex-wrap items-center gap-2">
-              <span>{ing.rawText}</span>
-              <IngredientBadge check={check.ingredients[i]} />
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="flex flex-col gap-2">
-        <h2 className="font-medium">Modo de preparo</h2>
-        <ol className="list-decimal space-y-2 pl-5">
-          {recipe.steps.map((s, i) => (
-            <li key={i}>{s}</li>
-          ))}
-        </ol>
-      </section>
+      <IngredientList ingredients={recipe.ingredients} checks={check.ingredients} pantry={pantry} />
+      <StepList steps={recipe.steps} />
 
       <p className={ui.small}>
         {CATALOG_SOURCE_NAME}. Texto escrito pelo projeto, com ajuda de IA; tempos e quantidades são uma

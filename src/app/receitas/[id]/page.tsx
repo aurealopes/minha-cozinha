@@ -3,7 +3,10 @@ import { notFound } from "next/navigation";
 import { checkRecipe } from "@/lib/allergy/check";
 import { getRecipe } from "@/lib/recipes";
 import { requireRestrictions } from "@/lib/restrictions";
-import { IngredientBadge, RecipeWarning } from "@/components/recipe/allergy-ui";
+import { RecipeWarning } from "@/components/recipe/allergy-ui";
+import { IngredientList, StepList } from "@/components/recipe/recipe-body";
+import { BackLink } from "@/components/back-link";
+import { pantryKeys } from "@/lib/pantry";
 import { ui } from "@/components/ui";
 import { DeleteRecipe } from "./delete-recipe";
 
@@ -18,7 +21,7 @@ const ORIGIN_LABEL = {
 export default async function ReceitaPage({ params, searchParams }: PageProps<"/receitas/[id]">) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const r = await requireRestrictions();
-  const recipe = await getRecipe(id);
+  const [recipe, pantry] = await Promise.all([getRecipe(id), pantryKeys()]);
   if (!recipe) notFound();
 
   // O aviso é calculado agora, com as restrições de hoje (não é gravado).
@@ -29,64 +32,39 @@ export default async function ReceitaPage({ params, searchParams }: PageProps<"/
 
   return (
     <main className={ui.page}>
-      <Link href="/livro" className={ui.link}>
-        ← Meu livro
-      </Link>
+      <BackLink href="/livro" label="Voltar ao meu livro" />
 
       {(sp.salva === "1" || sp.editada === "1") && (
-        <p role="status" className="text-sm text-primary">
+        <p role="status" className="rounded-2xl bg-lime px-4 py-3 text-sm font-medium">
           {sp.salva === "1" ? "Receita salva no seu livro." : "Receita atualizada."}
         </p>
       )}
 
-      <h1 className={ui.h1}>{recipe.title}</h1>
-      <p className={ui.small}>
-        {[
-          recipe.totalMinutes && `${recipe.totalMinutes} min`,
-          recipe.servings && `${recipe.servings} ${recipe.servings === 1 ? "porção" : "porções"}`,
-        ]
-          .filter(Boolean)
-          .join(" · ")}
-      </p>
+      <div className="flex flex-col gap-3">
+        <h1 className={ui.h1}>{recipe.title}</h1>
+        <div className="flex flex-wrap gap-2">
+          {recipe.totalMinutes && <span className={ui.tag}>{recipe.totalMinutes} min</span>}
+          {recipe.servings && (
+            <span className={ui.tag}>
+              {recipe.servings} {recipe.servings === 1 ? "porção" : "porções"}
+            </span>
+          )}
+          <span className={ui.tag}>{recipe.sourceName ?? ORIGIN_LABEL[recipe.origin]}</span>
+        </div>
+      </div>
 
       <RecipeWarning check={check} />
 
-      <section className="flex flex-col gap-2">
-        <h2 className="font-medium">Ingredientes</h2>
-        <ul className="flex flex-col gap-2">
-          {recipe.ingredients.map((ing, i) => (
-            <li key={i} className="flex flex-wrap items-center gap-2">
-              <span>{ing.rawText}</span>
-              <IngredientBadge check={check.ingredients[i]} />
-            </li>
-          ))}
-        </ul>
-      </section>
+      <IngredientList ingredients={recipe.ingredients} checks={check.ingredients} pantry={pantry} />
+      <StepList steps={recipe.steps} />
 
-      {recipe.steps.length > 0 && (
-        <section className="flex flex-col gap-2">
-          <h2 className="font-medium">Modo de preparo</h2>
-          <ol className="list-decimal space-y-2 pl-5">
-            {recipe.steps.map((s, i) => (
-              <li key={i}>{s}</li>
-            ))}
-          </ol>
-        </section>
+      {recipe.sourceUrl && (
+        <a href={recipe.sourceUrl} target="_blank" rel="noreferrer" className={ui.link}>
+          Ver a receita original
+        </a>
       )}
 
-      <section className={ui.small}>
-        Fonte: {recipe.sourceName ?? ORIGIN_LABEL[recipe.origin]}
-        {recipe.sourceUrl && (
-          <>
-            {" · "}
-            <a href={recipe.sourceUrl} target="_blank" rel="noreferrer" className="underline">
-              ver original
-            </a>
-          </>
-        )}
-      </section>
-
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3 border-t border-line pt-5">
         <Link href={`/receitas/${recipe.id}/editar`} className={ui.secondary}>
           Editar
         </Link>

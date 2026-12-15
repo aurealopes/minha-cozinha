@@ -1,6 +1,6 @@
 import type { Diet } from "@/lib/diet";
 
-const GREEN = "bg-lime text-ink";
+const GREEN = "bg-sage text-primary";
 
 export function DietBadge({ diet }: { diet: Diet | null }) {
   if (!diet) return null;
