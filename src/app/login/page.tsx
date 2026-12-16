@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ui } from "@/components/ui";
 import { LoginButton } from "./login-button";
 
@@ -32,6 +33,13 @@ export default async function LoginPage({
         </p>
       )}
       <LoginButton next={next} />
+      <p className={`${ui.small} text-center`}>
+        Ao entrar, você concorda com a{" "}
+        <Link href="/privacidade" className="font-medium text-primary underline underline-offset-4">
+          política de privacidade
+        </Link>
+        .
+      </p>
     </main>
   );
 }

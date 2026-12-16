@@ -43,6 +43,10 @@ export default async function PerfilPage() {
               {CHEVRON}
             </button>
           </form>
+          <Link href="/privacidade" className="flex items-center justify-between py-4 font-medium">
+            Privacidade
+            {CHEVRON}
+          </Link>
           <Link href="/perfil/excluir-conta" className="flex items-center justify-between py-4 font-medium text-danger">
             Excluir minha conta
             {CHEVRON}
